@@ -934,7 +934,7 @@ footer b{color:var(--paper)}
   function styleName(){ const st=ST(), t=T(); if(!st) return ''; if(S.t==='chain') return st[1].replace(' chain link','')+' chain link'; if(S.t==='wood'&&S.s==='p6') return '6 ft pressure treated pine privacy';
     if(S.t==='alum') return st[1]+' aluminum'; if(S.t==='vinyl') return st[1].toLowerCase()+' vinyl privacy'; return st[1]; }
 
-  function showResult(){ const r=range(), st=ST(), name=styleName(), ex=exList();
+  function showResult(){ try{window.dispatchEvent(new Event('pw:quote'))}catch(e){} const r=range(), st=ST(), name=styleName(), ex=exList();
     $('#pbox').hidden=!r; $('#ebox').hidden=!!r;
     if(r){ $('#pK').textContent='Your ballpark estimate'; const one=r.lo===r.hi; $('#amt').innerHTML=one?'$<span id="lo">0</span>':'$<span id="lo">0</span> – $<span id="hi">0</span>';
       animNum($('#lo'),r.lo); if(!one) animNum($('#hi'),r.hi);
@@ -955,7 +955,7 @@ footer b{color:var(--paper)}
     $$('.step').forEach(x=>x.classList.toggle('active',+x.dataset.step===n)); $('#qlab').textContent=n===4?'Your price':'Step '+n+' of 4';
     $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<n)); if(n===2) buildStyles(); if(n===3) buildSize(); if(n===4) showResult(); nav();
     }
-  function pickType(v){ if(S.t!==v){ S.s=null; S.ex={}; } S.t=v; mark('#typePick',v); setTimeout(()=>go(2),RM?0:220); }
+  function pickType(v){ try{window.dispatchEvent(new Event('pw:start'))}catch(e){} if(S.t!==v){ S.s=null; S.ex={}; } S.t=v; mark('#typePick',v); setTimeout(()=>go(2),RM?0:220); }
   function pickStyle(v){ S.s=v; mark('#styPick',v); setTimeout(()=>go((S.t==='repair'||S.t==='custom')?4:3),RM?0:220); }
 
   $('#typePick').addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(b) pickType(b.dataset.v); });
@@ -968,7 +968,7 @@ footer b{color:var(--paper)}
   $('#again').addEventListener('click',()=>{ S.t=S.s=null; S.ft=null; S.ex={}; $('#ftIn').value=''; mark('#typePick',null); go(1); });
 
   const toQuote=()=>$('#quote').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
-  function startWith(t,s){ S.t=t; S.ex={}; S.s=s||null; mark('#typePick',t); if(!s) go(2); else go((t==='repair'||t==='custom')?4:3); }
+  function startWith(t,s){ try{window.dispatchEvent(new Event('pw:start'))}catch(e){} S.t=t; S.ex={}; S.s=s||null; mark('#typePick',t); if(!s) go(2); else go((t==='repair'||t==='custom')?4:3); }
   $$('#quick a, .sty[data-t], .ctas a[data-t]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); startWith(a.dataset.t,a.dataset.s); toQuote(); }));
   try{ const qf=new URLSearchParams(location.search).get('fence'); if(qf&&TYPES[qf]){ const run=()=>setTimeout(()=>{ startWith(qf); toQuote(); },350); document.readyState==='complete'?run():addEventListener('load',run); } }catch(e){}
   $$('#barQ,#areaQ').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); toQuote(); }));
@@ -1086,4 +1086,5 @@ footer b{color:var(--paper)}
 })();
 </script>
 <script>(function(){var m=document.querySelector('.rmarq');if(!m||!('IntersectionObserver' in window))return;m.classList.add('off');new IntersectionObserver(function(e){m.classList.toggle('off',!e[0].isIntersecting)},{rootMargin:'100px 0px'}).observe(m);})();</script>
+<script src="/track.js" defer></script>
 </body></html>
