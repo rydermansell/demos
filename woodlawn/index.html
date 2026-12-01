@@ -114,7 +114,7 @@ nav.links a{text-decoration:none;font-weight:500;font-size:var(--fs-body);color:
 
 /* photo film: their own grounds crossfading with a slow push-in */
 .film{position:absolute;inset:0;overflow:hidden}
-.film img{position:absolute;left:0;top:0;width:100%;height:148%;object-fit:cover;object-position:62% 0;opacity:0;transform:scale(1.14);transition:opacity 1.5s ease-in-out}
+.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 70%;opacity:0;transform:scale(1.14);transition:opacity 1.5s ease-in-out}
 .film img.on{opacity:1;animation:push 7.5s linear forwards}
 .film img:nth-child(2).on{animation-name:push2}
 @keyframes push{from{transform:scale(1.14) translateX(1.5%)}to{transform:scale(1.02) translateX(0)}}
@@ -233,7 +233,7 @@ footer b{color:var(--paper)}
 
 <main id="top">
 <section class="hero" aria-label="Intro">
-  <div class="scene" id="scene" aria-hidden="true"><div class="film" id="film"><img class="on" src="img/fall-color.webp" alt="" fetchpriority="high"></div></div>
+  <div class="scene" id="scene" aria-hidden="true"><div class="film" id="film"><img class="on" src="img/summer-hill.webp" alt="" fetchpriority="high"></div></div>
   <div class="wrap">
     <h1><span class="vh">Woodlawn Cemetery, a cemetery in South Knoxville, TN: </span><span class="ln"><span style="--d:100ms">A quiet hill.</span></span><span class="ln"><span class="sg" style="--d:230ms">A lasting place.</span></span><span class="ln"><span style="--d:340ms">Since the <em>1890<span class="lc">s</span>.</em></span></span></h1>
     <p class="lede fade" style="--d:620ms">On Woodlawn Pike in South Knoxville. Find a loved one, plan ahead, or call the office and talk to a real person.</p>
@@ -253,7 +253,7 @@ footer b{color:var(--paper)}
     <div class="gal" id="gal">
       <figure><img src="img/summer-hill.webp" alt="Rows of headstones on the green hillside at Woodlawn Cemetery in summer" width="1179" height="730" loading="lazy" draggable="false"></figure>
       <figure><img src="img/fall-view.webp" alt="Fall color over Woodlawn Cemetery with the mountains in the distance" width="639" height="510" loading="lazy" draggable="false"></figure>
-      <figure><img src="img/fall-trees.webp" alt="Autumn oaks against a blue sky at Woodlawn Cemetery" width="1095" height="505" loading="lazy" draggable="false"></figure>
+      <figure><img src="img/summer-rows.webp" alt="Granite headstones with fresh flowers on the lawn at Woodlawn Cemetery" width="1029" height="340" loading="lazy" draggable="false"></figure>
     </div>
     <div class="galnav"><button type="button" data-d="-1" aria-label="Previous photo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-d="1" aria-label="Next photo"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
