@@ -8,7 +8,7 @@
  *   GET  ?action=auth&client=<id>                    business name for the sign-in screen (nothing private)
  *   POST {action:"book", client, slotStart, ...}     books a time (re-checks it is still free)
  *
- *   POST {action:"track", client, event, source}     quote-tool counts: visit / start / contact (no personal info)
+ *   POST {action:"track", client, event, source}     site counts: visit / start / quote / contact / call (no personal info)
  *   POST {action:"save_lead", client, name, phone, ...}  saves an unfinished quote (after the customer gives name + phone)
  *   GET  ?action=resume&client=<id>&t=<token>        the customer's own saved quote, for their "pick up where you left off" link
  *   POST {action:"forget_lead", client, t}           the customer deletes their saved quote
@@ -658,7 +658,7 @@ function outcome_(client, d) {
  * the business may follow up about this quote. Visitors who never type their contact info are only counted (visit / start),
  * with no identifier of any kind. Leads are deleted after LEAD_DAYS without activity, or when the customer asks.
  */
-const TRACK_EVENTS = ['visit', 'start', 'contact'];
+const TRACK_EVENTS = ['visit', 'start', 'quote', 'contact', 'call'];   // quote = saw a price, call = tapped a Call button
 
 function track_(client, d) {
   const ev = String(d.event || ''); if (TRACK_EVENTS.indexOf(ev) < 0) return { ok: false, error: 'bad_event' };
@@ -792,7 +792,7 @@ function followupText_(client) {
 /** Last 30 days: quote-tool funnel and where bookings came from. Counts only, no personal info. */
 function stats_(clientId, bookings) {
   const since = Utilities.formatDate(new Date(Date.now() - 29 * 86400000), TZ, 'yyyy-MM-dd'), sinceT = zoned_(since, 0).getTime();
-  const c = { visit: 0, start: 0, contact: 0 }, rows = tab_('Events', EVENT_COLS).getDataRange().getValues(), H = rows[0];
+  const c = { visit: 0, start: 0, quote: 0, contact: 0, call: 0 }, rows = tab_('Events', EVENT_COLS).getDataRange().getValues(), H = rows[0];
   const iD = H.indexOf('date'), iC = H.indexOf('client'), iE = H.indexOf('event');
   for (let r = 1; r < rows.length; r++) {
     const dt = rows[r][iD] instanceof Date ? Utilities.formatDate(rows[r][iD], TZ, 'yyyy-MM-dd') : String(rows[r][iD]);
@@ -803,7 +803,7 @@ function stats_(clientId, bookings) {
   recent.forEach(b => { const s = String(b.source || (b.details === 'Added by you' ? 'Phone call' : 'Website')); by[s] = by[s] || { source: s, bookings: 0, won: 0, wonValue: 0 }; by[s].bookings++;
     if (b.outcome === 'Won') { by[s].won++; by[s].wonValue += Number(b.jobValue) || 0; } });
   const online = recent.filter(b => b.details !== 'Added by you').length;
-  return { days: 30, visits: c.visit, started: c.start, contact: c.contact, bookedOnline: online, bySource: Object.keys(by).map(k => by[k]).sort((a, b) => b.bookings - a.bookings) };
+  return { days: 30, visits: c.visit, started: c.start, quoted: c.quote, contact: c.contact, calls: c.call, bookedOnline: online, bySource: Object.keys(by).map(k => by[k]).sort((a, b) => b.bookings - a.bookings) };
 }
 /** Nightly: delete incomplete leads after LEAD_DAYS quiet, and wipe contact info off finished ones after 7 days (it lives on the booking). */
 function purgeLeads_() {
