@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbww8DaHkg0HBFO2qj8nyTtBNJ5dvN88JHFE4XZw2IWC4CAggCfk7-50oCYd2MLJjKm1rA/exec';
-  var CLIENT = 'abc-fence';
+  var CLIENT = 'abcfence';
   var NAMES = { sms: 'Text', text: 'Text', fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', instagram: 'Instagram', email: 'Email',
     gbp: 'Google', google: 'Google', share: 'Shared link', qr: 'QR code', nextdoor: 'Nextdoor', yelp: 'Yelp', flyer: 'Flyer', truck: 'Truck sign' };
 
