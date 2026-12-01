@@ -50,7 +50,7 @@ section.s{padding:clamp(64px,10vw,120px) 0}
 
 /* header */
 html{--intro:0s}html.motion:not(.seen){--intro:1.6s}
-header.top{position:fixed;inset:0 0 auto 0;z-index:30;color:var(--paper);transition:background-color 350ms var(--ease-out),box-shadow 350ms var(--ease-out)}
+header.top{position:fixed;inset:0 0 auto 0;z-index:30;color:var(--paper);transition:background-color 250ms var(--ease-out)}
 header.top.solid{background:rgba(20,28,26,.97);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .pv{display:flex;justify-content:center;align-items:center;gap:6px;background:#eadfc8;color:#33260f;font-size:var(--fs-body);font-weight:600;padding:6px 14px;line-height:1.3;white-space:nowrap}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
@@ -87,7 +87,7 @@ nav.links a{text-decoration:none;font-weight:500;font-size:var(--fs-body);color:
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;color:var(--paper);overflow:hidden;isolation:isolate;background:var(--deep)}
 @supports(min-height:100svh){.hero{min-height:100svh}}
 .scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--deep)}
-.layer{position:absolute;left:50%;width:max(112vw,1200px);margin-left:calc(max(112vw,1200px) / -2);height:auto;will-change:transform}
+
 .layer.far{bottom:24%;opacity:.9}.layer.mid{bottom:17%}.layer.hill{bottom:2%}
 .layer.grass{width:max(100vw,1300px);margin-left:calc(max(100vw,1300px) / -2);bottom:-2px}
 .stones{fill:#2c3735}
@@ -114,8 +114,9 @@ nav.links a{text-decoration:none;font-weight:500;font-size:var(--fs-body);color:
 
 /* photo film: their own grounds crossfading with a slow push-in */
 .film{position:absolute;inset:0;overflow:hidden}
-.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 70%;opacity:0;transform:scale(1.14);transition:opacity 1.5s ease-in-out}
-.film img.on{opacity:1;animation:push 7.5s linear forwards}
+.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 70%;opacity:0;transform:scale(1.02);transition:opacity 1.5s ease-in-out}
+.film img.on{opacity:1;transform:none}
+@media(hover:hover) and (pointer:fine){.film img.on{animation:push 7.5s linear forwards}}
 .film img:nth-child(2).on{animation-name:push2}
 @keyframes push{from{transform:scale(1.14) translateX(1.5%)}to{transform:scale(1.02) translateX(0)}}
 @keyframes push2{from{transform:scale(1.14) translateX(-1.5%)}to{transform:scale(1.02) translateX(0)}}
@@ -129,7 +130,6 @@ nav.links a{text-decoration:none;font-weight:500;font-size:var(--fs-body);color:
 .gal.drag img{pointer-events:none}
 .gal figure{flex:none;width:min(86vw,560px);aspect-ratio:4/3;margin:0;border-radius:var(--r2);overflow:hidden;scroll-snap-align:start;background:var(--deep2);position:relative}
 .gal img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
-.gal figure::after{content:"";position:absolute;inset:0;background:rgba(44,59,53,.1);mix-blend-mode:multiply}
 .galnav{display:flex;gap:8px;justify-content:flex-end;margin-top:var(--g1)}
 .galnav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--paper);cursor:pointer;display:grid;place-items:center;transition:transform var(--fast) var(--ease-out),background-color var(--base) var(--ease-out)}
 .galnav button:active{transform:scale(.94)}
@@ -332,13 +332,14 @@ footer b{color:var(--paper)}
 (function(){
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hdr = document.getElementById('hdr'), hero = document.querySelector('.hero'), bar = document.getElementById('ctaBar');
+  const fx = !rm && matchMedia('(hover:hover) and (pointer:fine)').matches;
   const layers = [...document.querySelectorAll('#film')], copy = hero.querySelector('.wrap');
-  let ticking = false;
+  let ticking = false, solid = null;
   function frame(){
     ticking = false;
-    const y = scrollY, h = hero.offsetHeight;
-    hdr.classList.toggle('solid', y > 40);
-    if (!rm && y < h){
+    const y = scrollY, h = hero.offsetHeight, sd = y > 40;
+    if (sd !== solid){ solid = sd; hdr.classList.toggle('solid', sd); }
+    if (fx && y < h){
       layers.forEach(l => l.style.transform = 'translate3d(0,' + (y * .3).toFixed(1) + 'px,0)');
       const k = Math.min(y / (h * .7), 1);
       copy.style.transform = 'translate3d(0,' + (y * -.12).toFixed(1) + 'px,0)';
