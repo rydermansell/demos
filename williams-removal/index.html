@@ -64,7 +64,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .callbtn{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--cta);color:var(--cta-ink);text-decoration:none;font-weight:800;font-size:var(--f-small);padding:10px 16px;border-radius:var(--r-btn);transition:transform var(--fast) var(--ease-out),background-color var(--base) var(--ease-out)}
 .callbtn:active{transform:scale(.97)}
 @media(hover:hover) and (pointer:fine){.callbtn:hover{background:var(--cta-h)}}
-.cl-s{display:none}@media(max-width:460px){.cl-l{display:none}.cl-s{display:inline}}
+.cl-s{display:none}@media(max-width:560px){.cl-l{display:none}.cl-s{display:inline}}
 
 /* ---------- opener: their house mark draws in, then the screen clears out panel by panel ---------- */
 .opener{display:none}
@@ -449,13 +449,29 @@ blockquote cite{font-style:normal;font-size:var(--f-small);color:var(--muted);fo
 .area{background:#e8e7e2}
 .area .wrap{display:grid;grid-template-columns:1fr;gap:28px}
 @media(min-width:860px){.area .wrap{grid-template-columns:1fr 1fr;align-items:center}}
-.hrs{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
-.hrs li{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid rgb(19 17 14 / .14);font-weight:600}
+.hrs{list-style:none;padding:0;margin:0;border-top:1px solid rgb(19 17 14 / .14)}
+.hrs li{display:grid;grid-template-columns:1fr;gap:2px;padding:16px 0;border-bottom:1px solid rgb(19 17 14 / .14);font-weight:700}
+@media(min-width:560px){.hrs li{grid-template-columns:200px 1fr;gap:16px;align-items:baseline}}
 .hrs li span{color:var(--muted);font-weight:500}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.area.s{padding-bottom:clamp(56px,8vw,96px)}
+.ctas{display:flex;gap:12px;margin-top:var(--gap-2)}
+.area .ctas .btn{flex:1 1 0;white-space:nowrap;padding:15px 16px}@media(min-width:860px){.area .ctas .btn{flex:none}}
 .btn.dk{background:oklch(0.27 0.012 75);color:var(--paper)}
-footer{background:var(--deep);color:#c3b9a5;padding:40px 0 calc(110px + env(safe-area-inset-bottom,0px));font-size:var(--f-small)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer{background:var(--deep);color:#c3b9a5;padding:56px 0 calc(110px + env(safe-area-inset-bottom,0px));font-size:var(--f-small)}
+footer .wrap{display:grid;gap:var(--gap-2)}
+.fbrand{display:flex;gap:14px;align-items:flex-start}
+.fbrand svg{flex:none;margin-top:2px}
+.fbrand span{display:flex;flex-direction:column;gap:4px;max-width:32ch}
+footer b{display:block;font-weight:700}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-2) 24px;padding-top:var(--gap-2);border-top:1px solid rgb(255 255 255 / .1)}
+.fcols>*{display:flex;flex-direction:column;gap:8px}
+.fcols b{color:var(--paper);margin-bottom:4px}
+footer a{color:#c3b9a5;text-decoration:none;white-space:nowrap;transition:color var(--base) var(--ease-out)}
+.fph{color:var(--paper)!important;font-weight:700}
+@media(hover:hover) and (pointer:fine){footer a:hover{color:var(--paper)}}
+.fcred{margin:0;padding-top:var(--gap-1);border-top:1px solid rgb(255 255 255 / .1);color:#8f8676}
+.fcred a{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:860px){footer .wrap{grid-template-columns:1fr auto;align-items:start}.fcols{grid-template-columns:auto auto;gap:64px;border-top:0;padding-top:0}.fcred{grid-column:1/-1}}
 footer b{color:var(--paper)}
 @media(min-width:960px){footer{padding-bottom:40px}}
 
@@ -659,7 +675,7 @@ footer b{color:var(--paper)}
     <div>
       <h2 class="reveal">Knoxville and around</h2>
       <p class="intro reveal" style="margin-bottom:0">Not sure if you’re in range? Call or text and Anthony will tell you.</p>
-      <div class="ctas reveal"><a class="btn go2" style="flex:none" href="#quote" id="areaQ">Get my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn dk" href="tel:+18658510408">Call (865) 851-0408</a></div>
+      <div class="ctas reveal"><a class="btn go2" style="flex:none" href="#quote" id="areaQ">Get my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn dk" href="tel:+18658510408"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call<span class="cl-l">&nbsp;(865) 851-0408</span></a></div>
     </div>
     <ul class="hrs reveal">
       <li>Knox County<span>Knoxville, Powell, Farragut</span></li>
@@ -671,7 +687,14 @@ footer b{color:var(--paper)}
 </section>
 </main>
 
-<footer><div class="wrap"><span><b>Williams Removal Services LLC</b> · Knoxville, TN · <a href="tel:+18658510408">(865) 851-0408</a></span><span>Site preview by <a href="https://getpricewink.com" target="_blank" rel="noopener">PriceWink</a></span></div></footer>
+<footer><div class="wrap">
+  <div class="fbrand"><svg width="34" height="28" viewBox="0 0 64 52" aria-hidden="true"><path d="M6 49V21L32 4l26 17v28" fill="none" stroke="#d1a54e" stroke-width="3.2"/><path d="M17 49V30l9-6v25M31 49V18l13 9v22" fill="none" stroke="#d1a54e" stroke-width="3.2"/></svg><span><b>Williams Removal Services LLC</b>Junk removal, cleanouts and demo around Knoxville, TN</span></div>
+  <div class="fcols">
+    <div><b>Call or text</b><a class="fph" href="tel:+18658510408">(865) 851-0408</a><span>Open 24/7</span></div>
+    <nav aria-label="Footer"><b>On this page</b><a href="#services">Services</a><a href="#quote">Get a price</a><a href="#work">Our work</a><a href="#reviews">Reviews</a></nav>
+  </div>
+  <p class="fcred">Site preview by <a href="https://getpricewink.com" target="_blank" rel="noopener">PriceWink</a></p>
+</div></footer>
 <div class="cta-bar" id="ctaBar"><a class="btn dk" href="tel:+18658510408"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call</a><a class="btn go2" href="#quote" id="barQ">Get my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 
 <script>
