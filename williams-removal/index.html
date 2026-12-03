@@ -424,6 +424,33 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 .btn.dk{background:oklch(0.25 0.01 75)!important;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .22)}
 .btn.dk[href^="tel"]{color:var(--paper)}
 .area .btn.dk{background:transparent!important;color:var(--ink);box-shadow:inset 0 0 0 1px rgb(19 17 14 / .25)}
+
+/* ---------- how it goes: the pile loads into the trailer as you scroll ---------- */
+.how{padding:clamp(56px,9vw,112px) 0 clamp(56px,8vw,96px)}
+.how h2{color:var(--paper)}.how h2 em{font-style:normal;color:var(--cta)}
+.howfig{margin:var(--gap-2) -8px 0;overflow:hidden}
+.howfig svg{display:block;width:100%;height:auto;max-height:340px;overflow:visible}
+.howfig svg *{vector-effect:non-scaling-stroke}
+.howfig svg path,.howfig svg rect,.howfig svg circle,.howfig svg line{fill:none;stroke:#e9e1cf;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.howfig .gr{stroke:rgb(255 255 255 / .16)}
+.howfig #trailer .bed{fill:oklch(0.25 0.01 75)}
+.howfig #trailer path,.howfig #trailer circle{stroke:var(--cta)}
+.howfig .it{will-change:transform}
+.howfig .tag rect{fill:var(--cta);stroke:none}.howfig .tag text{font:800 20px var(--b);fill:var(--cta-ink)}
+.howfig .tag,.howfig .cam{opacity:0;transition:opacity 260ms var(--ease-out)}
+.howfig .cam path,.howfig .cam rect,.howfig .cam circle{stroke:var(--cta)}
+.steps{list-style:none;margin:var(--gap-2) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;counter-reset:s}
+.steps li{counter-increment:s;padding-top:14px;border-top:2px solid rgb(255 255 255 / .14);transition:border-color 300ms var(--ease-out)}
+.steps li b{display:block;color:#8f8676;font-size:var(--f-body);transition:color 300ms var(--ease-out)}
+.steps li b::before{content:counter(s) "  ";color:inherit;font-variant-numeric:tabular-nums}
+.steps li span{display:block;color:#8f8676;font-size:var(--f-small);margin-top:4px}
+.steps li.on{border-color:var(--cta)}.steps li.on b{color:var(--paper)}.steps li.on span{color:#c3b9a5}
+@media(min-width:860px){.steps{grid-template-columns:repeat(4,1fr);gap:24px}}
+.proof{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:var(--gap-2) 0 0;color:#c3b9a5;font-size:var(--f-small)}
+.proof .stars{color:var(--cta)}.proof b{color:var(--paper)}
+.proof i{width:4px;height:4px;border-radius:50%;background:rgb(255 255 255 / .25)}
+.proof a{color:var(--paper);text-underline-offset:3px}
+.rm .steps li{border-color:var(--cta)}.rm .steps li b{color:var(--paper)}
 /* ---------- work + reviews ---------- */
 .work{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:860px){.work{grid-template-columns:1.2fr 1fr 1fr;align-items:end}}
@@ -537,15 +564,38 @@ footer b{color:var(--paper)}
   <a class="cue" id="cue" href="#services" aria-label="Scroll to services"><i></i></a>
 </section>
 
-<section class="nums" id="nums">
-  <div class="fld" id="fld" aria-hidden="true"></div>
+<section class="nums how" id="nums" aria-labelledby="howT">
   <div class="wrap">
-    <div class="ngrid" data-group>
-      <div class="reveal"><b><span class="cu" data-to="5" data-dec="1">5.0</span><em>★</em></b><span>Google rating</span></div>
-      <div class="reveal"><b><span class="cu" data-to="98">98</span></b><span>five-star reviews</span></div>
-      <div class="reveal"><b><span class="cu" data-to="24">24</span><em>/7</em></b><span>open, call or text</span></div>
-      <div class="reveal"><b><span class="cu" data-to="11">11</span></b><span>services, junk to demo</span></div>
+    <h2 id="howT" class="reveal">Four steps.<br><em>Zero lifting.</em></h2>
+    <div class="howfig" aria-hidden="true">
+      <svg id="howSvg" viewBox="0 0 560 280" preserveAspectRatio="xMidYMax meet">
+        <line class="gr" x1="0" y1="250" x2="560" y2="250"/>
+        <g id="pile">
+          <g class="it" data-tx="310" data-ty="-118"><path d="M28 228v-22a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v22"/><path d="M20 250v-22a6 6 0 0 1 12 0v8h60v-8a6 6 0 0 1 12 0v22z"/></g>
+          <g class="it" data-tx="330" data-ty="-96"><rect x="112" y="214" width="40" height="36" rx="2"/><path d="M112 226h40M132 214v12"/></g>
+          <g class="it" data-tx="300" data-ty="-80"><rect x="120" y="186" width="28" height="28" rx="2"/><path d="M120 196h28"/></g>
+          <g class="it" data-tx="290" data-ty="-60"><path d="M160 250l64-40M168 250l64-40M178 250l58-36"/></g>
+          <g class="it" data-tx="250" data-ty="-74"><rect x="200" y="226" width="22" height="24" rx="2"/><path d="M204 226v-6h14v6"/></g>
+        </g>
+        <g id="tag" class="tag"><rect x="64" y="136" width="96" height="38" rx="6"/><text x="112" y="161" text-anchor="middle">$180</text></g>
+        <g id="cam" class="cam"><rect x="64" y="132" width="44" height="32" rx="6"/><circle cx="86" cy="148" r="8"/><path d="M76 132l4-6h12l4 6"/></g>
+        <g id="trailer">
+          <path class="bed" d="M300 128h200v74H300z"/>
+          <path d="M300 152h200M300 176h200"/>
+          <path d="M500 196h40l12 12"/>
+          <circle cx="366" cy="222" r="20"/><circle cx="366" cy="222" r="7"/>
+          <circle cx="414" cy="222" r="20"/><circle cx="414" cy="222" r="7"/>
+          <path d="M300 202h200"/>
+        </g>
+      </svg>
     </div>
+    <ol class="steps" id="howSteps">
+      <li><b>Snap a photo</b><span>Send pictures and the pickup address.</span></li>
+      <li><b>See your price</b><span>A price before anyone drives out.</span></li>
+      <li><b>We load it</b><span>Anthony does the lifting. You point.</span></li>
+      <li><b>It’s gone</b><span>Hauled off and cleaned up after.</span></li>
+    </ol>
+    <p class="proof reveal"><span class="stars"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></span><b class="tn">5.0</b> from 98 Google reviews<i></i>Open 24/7<i></i><a href="tel:+18658510408">Call or text (865) 851-0408</a></p>
   </div>
 </section>
 
@@ -910,6 +960,18 @@ footer b{color:var(--paper)}
       f.style.setProperty('--ox',((1-e)*12).toFixed(2)+'%'); f.style.setProperty('--or',((1-e)*28).toFixed(1)+'px'); im.style.setProperty('--os',(1.12-.12*e).toFixed(4)); };
     addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(u); } },{passive:true}); u(); })();
 
+
+  /* how it goes: scrubbed by scroll position (never pinned). 0-.22 photo, .22-.45 price, .45-.8 load, .8-1 drive off */
+  (function(){ const sec=$('#nums'), svg=$('#howSvg'); if(!sec||!svg) return; const its=[...svg.querySelectorAll('.it')], tr=$('#trailer'), tag=$('#tag'), cam=$('#cam'), st=$$('#howSteps li');
+    const cl=v=>v<0?0:v>1?1:v, eo=t=>1-Math.pow(1-t,3);
+    function draw(p){ cam.style.opacity=p<.22?1:0; tag.style.opacity=(p>=.22&&p<.5)?1:0;
+      const d=eo(cl((p-.84)/.16))*720; tr.style.transform='translate('+d.toFixed(1)+'px,0)';
+      its.forEach((it,k)=>{ const a=.45+k*.065, t=eo(cl((p-a)/.12)), tx=+it.dataset.tx*t+(t>=1?d:0), ty=+it.dataset.ty*t-Math.sin(Math.PI*t)*60;
+        it.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px)'; });
+      const k=p<.22?0:p<.45?1:p<.82?2:3; st.forEach((li,i)=>li.classList.toggle('on',i<=k)); }
+    if(RM){ draw(.8); return; }
+    let tk=false; const u=()=>{ tk=false; const r=$('.howfig').getBoundingClientRect(), vh=innerHeight; draw(cl((vh*.92-r.bottom)/(vh*.62))); };
+    addEventListener('scroll',()=>{ if(!tk){ tk=true; requestAnimationFrame(u); } },{passive:true}); u(); })();
   /* reviews marquee: pause off screen */
   (function(){ const m=$('#marq'); if(!m||!('IntersectionObserver' in window)) return; new IntersectionObserver(([e])=>m.classList.toggle('off',!e.isIntersecting)).observe(m); })();
   /* photo film: crossfade + slow push, paused off screen or in a hidden tab */
