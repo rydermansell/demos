@@ -18,7 +18,7 @@
    Signature: the house outline from their logo. It draws in during the opener, then the screen clears out. */
 :root{
   --deep:#13110e; --deep2:#1c1915; --grass:#8c6d33; --leaf:#d6bf86;
-  --paper:#f5f1e8; --card:#fffdf7; --ink:#1a1712; --muted:#625b50; --line:#ded6c6;
+  --paper:#f2f2ef; --card:#fbfbfa; --ink:#1a1712; --muted:#625b50; --line:#dcdbd6;
   --cta:#d1a54e; --cta-h:#dcb562; --cta-ink:#1c1406; --mulch:#a9352a;
   --d:'Saira Condensed','Arial Narrow',system-ui,sans-serif; --b:'Manrope',system-ui,-apple-system,sans-serif;
   --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-in-out:cubic-bezier(0.77,0,0.175,1); --ease-drawer:cubic-bezier(0.32,0.72,0,1);
@@ -42,6 +42,7 @@ button,[role=button],.btn,.chip,.opt,.day,.time{user-select:none;-webkit-user-se
 .wrap{max-width:1140px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .tn{font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:var(--d);text-wrap:balance;margin:0}
+p,blockquote,li{text-wrap:pretty}
 h2{font-size:var(--f-head);line-height:.95;letter-spacing:-.005em;font-weight:800;text-transform:uppercase;margin-bottom:16px}
 .intro{color:var(--muted);max-width:52ch;margin:0 0 var(--gap-2);font-size:var(--f-body)}
 section.s{padding:clamp(64px,10vw,120px) 0}
@@ -59,7 +60,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
 .brand svg{flex:none}
 .brand b{display:block;font-family:var(--d);font-weight:800;font-size:27px;letter-spacing:.02em;line-height:.85;text-transform:uppercase;white-space:nowrap}
-.brand small{display:block;font-size:10.5px;color:var(--leaf);font-weight:700;letter-spacing:.24em;text-transform:uppercase;margin-top:4px;white-space:nowrap}
+.brand small{display:block;font-size:11.5px;color:var(--leaf);font-weight:700;letter-spacing:.24em;text-transform:uppercase;margin-top:4px;white-space:nowrap}
 .callbtn{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--cta);color:var(--cta-ink);text-decoration:none;font-weight:800;font-size:var(--f-small);padding:10px 16px;border-radius:999px;transition:transform var(--fast) var(--ease-out),background-color var(--base) var(--ease-out)}
 .callbtn:active{transform:scale(.97)}
 @media(hover:hover) and (pointer:fine){.callbtn:hover{background:var(--cta-h)}}
@@ -83,7 +84,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 /* ---------- hero: sky, two ridges and a striped lawn, all at different depths ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;color:var(--paper);overflow:hidden;isolation:isolate;background:var(--deep)}
 @supports(min-height:100svh){.hero{min-height:100svh}}
-.scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(50% 38% at 70% 70%,rgba(209,165,78,.26),transparent 70%),radial-gradient(26% 20% at 70% 68%,rgba(240,206,140,.30),transparent 70%),linear-gradient(180deg,#0e0d0b 0%,#15130f 45%,#211d17 78%,#2a251d 100%)}
+.scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#0e0d0b 0%,#15130f 45%,#211d17 78%,#2a251d 100%)}
 .ridge{position:absolute;left:50%;width:max(112vw,1200px);margin-left:calc(max(112vw,1200px) / -2);height:auto;will-change:transform}
 .ridge.far{bottom:15%;opacity:.95}.ridge.mid{bottom:6%}
 .grass{position:absolute;left:50%;bottom:-2px;width:max(100vw,1300px);margin-left:calc(max(100vw,1300px) / -2);height:auto;will-change:transform}
@@ -145,7 +146,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 
 /* ---------- numbers strip: count up, stripes slide with the scroll ---------- */
 .nums{background:var(--deep);color:var(--paper);position:relative;overflow:hidden;padding:8px 0 60px}
-.nums .fld{position:absolute;inset:-20% -40%;background:repeating-linear-gradient(100deg,rgba(214,191,134,.05) 0 70px,transparent 70px 140px);pointer-events:none;will-change:transform}
+.nums .fld{display:none}
 .ngrid{display:grid;grid-template-columns:1fr 1fr;position:relative;border-top:1px solid rgba(255,255,255,.12)}
 .ngrid div{padding:24px 14px 20px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .ngrid div:nth-child(odd){border-right:1px solid rgba(255,255,255,.12)}
@@ -164,7 +165,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 /* ---------- services ---------- */
 .svc{border-top:2px solid var(--ink)}
 .row{display:grid;grid-template-columns:1fr;gap:4px;padding:22px 4px;border-bottom:1px solid var(--line);text-decoration:none;position:relative;isolation:isolate;cursor:pointer}
-.row::before{content:"";position:absolute;inset:0 -12px;border-radius:10px;background:#ece6d8;z-index:-1;opacity:0;transition:opacity 300ms var(--ease-out)}
+.row::before{content:"";position:absolute;inset:0 -12px;border-radius:10px;background:#e8e7e2;z-index:-1;opacity:0;transition:opacity 300ms var(--ease-out)}
 @media(hover:hover) and (pointer:fine){.row:hover::before{opacity:1}.row:hover .go svg{transform:translateX(4px)}}
 .row:active::before{opacity:1}
 .row h3{font-size:var(--f-head);line-height:.95;letter-spacing:0;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -188,7 +189,7 @@ header.top.solid{background:#13110e;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .tilt{transition:transform 600ms var(--ease-out)}
 @media(min-width:960px){
   .tilt{transform:rotate(-2deg);transform-style:preserve-3d}
-  .frame{position:relative;width:420px;margin:0 auto;padding:13px;border-radius:62px;background:linear-gradient(145deg,#4a514d,#1b1f1d 38%,#2e3431 62%,#121513);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 50px 80px -40px rgba(0,0,0,.8),0 30px 90px -30px rgba(209,165,78,.35),0 0 120px -40px rgba(214,191,134,.35)}
+  .frame{position:relative;width:420px;margin:0 auto;padding:13px;border-radius:62px;background:linear-gradient(145deg,#4a514d,#1b1f1d 38%,#2e3431 62%,#121513);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 50px 80px -40px rgba(0,0,0,.8)}
   .frame::before,.frame::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2a2f2c}
   .frame::before{left:-3px;top:150px;height:58px;box-shadow:0 74px 0 #2a2f2c}
   .frame::after{right:-3px;top:190px;height:92px}
@@ -349,7 +350,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 @media(hover:hover) and (pointer:fine){.gnav button:hover{background:#fff}}
 /* ---------- reviews wall ---------- */
 .rwall{display:grid;gap:28px;margin-top:clamp(64px,9vw,110px)}
-@media(min-width:900px){.rwall{grid-template-columns:420px 1fr;gap:48px;align-items:start}.rhead{position:sticky;top:110px}}
+@media(min-width:900px){.rwall{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:start}.rhead{position:sticky;top:110px}}
 .rhead h2{margin-bottom:16px}
 .rscore{display:flex;align-items:center;gap:16px;margin:0 0 32px}
 .rscore b{font-family:var(--d);font-size:var(--f-head);font-weight:800;line-height:.9;letter-spacing:-.02em}
@@ -567,7 +568,7 @@ footer b{color:var(--paper)}
             <div class="step done" data-step="5">
               <div class="check"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <span class="pvtag" id="pvTag">Preview: nothing was sent</span>
-              <h3 id="doneT">You’re booked!</h3>
+              <h3 id="doneT">You’re booked.</h3>
               <p id="doneL"></p>
               <div class="cal" id="cal"><a id="calA" download="williams-pickup.ics">Apple Calendar</a><a id="calG" target="_blank" rel="noopener">Google Calendar</a></div>
               <div class="sum" id="sum"></div>
@@ -760,7 +761,7 @@ footer b{color:var(--paper)}
     if(res&&res.error==='slot_taken'){ S.slot=null; S.when=null; loadSlots(); go(3); setTimeout(()=>{ const m=$('#slotMsg'); m.hidden=false; m.textContent='Someone just booked that time. Pick another.'; },400); return; }
     const w=$('#why'); w.innerHTML=''; w.append('That didn’t send. Please call '); const a=document.createElement('a'); a.href='tel:+18658510408'; a.textContent='(865) 851-0408'; w.append(a); }
   function finish(res){ const {lo,hi}=price(), first=$('#fName').value.trim().split(' ')[0], addr=$('#fAddr').value.trim();
-    $('#doneT').textContent=(S.slot?'Pickup booked, ':'Got it, ')+first+'!';
+    $('#doneT').textContent=(S.slot?'Pickup booked, ':'Got it, ')+first+'.';
     const dl=$('#doneL'); dl.innerHTML=''; if(S.slot){ dl.append('Anthony will see you '); const b=document.createElement('b'); b.textContent=res.slotLabel||S.slot.label; dl.append(b,'. You’ll get a text to confirm.'); } else dl.textContent='Anthony will text you to set a time.';
     $('#cal').hidden=!S.slot;
     if(S.slot){ const s0=new Date(S.slot.start), e0=new Date(s0.getTime()+3600e3), z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
