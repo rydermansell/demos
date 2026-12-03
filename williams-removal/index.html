@@ -445,6 +445,56 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 .phot .i{color:oklch(0.55 0.09 75)}
 .phot.has{border-style:solid;border-color:oklch(0.55 0.09 75);background:oklch(0.97 0.02 85)}
 .phot:focus-within{outline:2px solid var(--cta);outline-offset:3px}
+
+/* ---------- the 20 motion rules (charles.unemployed reel), applied ---------- */
+/* 13 no bounce on everyday UI: the price settles in, no swing or overshoot */
+.amt.swing{animation:priceIn 320ms var(--ease-out)}
+@keyframes priceIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+/* 3 list rows stagger by 30ms as a step opens */
+.step.active .opts>*{animation:rowIn 220ms var(--ease-out) both}
+.step.active .opts>*:nth-child(2){animation-delay:30ms}.step.active .opts>*:nth-child(3){animation-delay:60ms}.step.active .opts>*:nth-child(4){animation-delay:90ms}.step.active .opts>*:nth-child(5){animation-delay:120ms}.step.active .opts>*:nth-child(6){animation-delay:150ms}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 4 every press scales to .97 */
+.opt:active,.pills button:active,.stepper button:active,.day:active,.time:active,.asap:active,.phot:active,.gnav button:active{transform:scale(.97)}
+.day,.time,.asap,.phot{transition:transform var(--fast) var(--ease-out),border-color var(--base) var(--ease-out),background-color var(--base) var(--ease-out)}
+/* 20 + 9 one selection object that moves between days (ease-in-out, since it travels on screen) */
+.day{position:relative;isolation:isolate}
+.day[aria-selected=true]{background:transparent!important}
+.day[aria-selected=true]::before{content:"";position:absolute;inset:-1.5px;z-index:-1;border-radius:12px;background:var(--ink);transform:translateX(var(--fx,0px));transition:transform 260ms var(--ease-in-out)}
+/* 5 the toggle knob stretches about 12% while it travels */
+.sw{flex:none;position:relative;width:40px;height:24px;border-radius:999px;background:rgb(19 17 14 / .14);transition:background-color 220ms var(--ease-out)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgb(19 17 14 / .2);transition:transform 240ms var(--ease-in-out)}
+.asap[aria-pressed=true] .sw{background:var(--ink)}
+.asap[aria-pressed=true] .sw::after{transform:translateX(16px)}
+.sw.go::after{animation:knob 240ms var(--ease-in-out)}
+@keyframes knob{50%{width:22px}}
+/* 8 one pulse to confirm success */
+.check{animation:okPulse 520ms var(--ease-out) 700ms 1}
+@keyframes okPulse{0%{box-shadow:0 0 0 0 rgb(214 173 92 / .55)}60%{transform:scale(1.06)}100%{transform:none;box-shadow:0 0 0 14px rgb(214 173 92 / 0)}}
+.phot.has{animation:okPulse 520ms var(--ease-out) 1}
+/* 18 icons crossfade with scale + blur (camera becomes a check) */
+.phot .sic{position:relative;width:20px;height:20px;flex:none}
+.phot .sic .i{position:absolute;inset:0;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out),filter 200ms var(--ease-out)}
+.phot .sic .ok{opacity:0;transform:scale(.6);filter:blur(4px)}
+.phot.has .sic .cam{opacity:0;transform:scale(.6);filter:blur(4px)}
+.phot.has .sic .ok{opacity:1;transform:none;filter:none}
+/* 10, 11, 12, 15 + 6 + 7: the owner alert starts at .95, enters from the phone (its trigger) on a slight arc, exits back toward it 20% faster, and its details settle one after another */
+.qn{transition:transform 280ms var(--ease-out),opacity 220ms var(--ease-out)!important}
+.qn:not(.on){transition-duration:224ms,180ms!important}
+@media(min-width:960px){.qn{transform-origin:right center;transform:translateX(30px) scale(.95)}.qn.on{animation:arcIn 300ms var(--ease-out)}}
+@keyframes arcIn{0%{transform:translate(30px,10px) scale(.95)}55%{transform:translate(10px,-6px) scale(.99)}100%{transform:none}}
+.qn .tx b,.qn .tx span{opacity:0;transform:translateY(4px);transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
+.qn.on .tx b{opacity:1;transform:none;transition-delay:80ms}.qn.on .tx span{opacity:1;transform:none;transition-delay:130ms}
+/* 17 masks for reveals: step photos unmask from the bottom instead of a plain fade */
+.js .steps2 .reveal{opacity:1;transform:none}
+.js .steps2 .reveal figure{clip-path:inset(100% 0 0 0);transition:clip-path 700ms var(--ease-in-out)}
+.js .steps2 .reveal.in figure{clip-path:inset(0 0 0 0)}
+.js .steps2 .reveal b,.js .steps2 .reveal p{opacity:0;transition:opacity 400ms var(--ease-out) 300ms}
+.js .steps2 .reveal.in b,.js .steps2 .reveal.in p{opacity:1}
+.rm .steps2 .reveal figure{clip-path:none}.rm .steps2 .reveal b,.rm .steps2 .reveal p{opacity:1}
+/* 19 rubber band: drag past the gallery's ends and it gives with growing resistance, then springs back (no overshoot) */
+.gal2.band{transition:transform 360ms var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.step.active .opts>*,.check,.phot.has,.qn.on{animation:none}.sw.go::after{animation:none}}
 /* ---------- work + reviews ---------- */
 .work{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:860px){.work{grid-template-columns:1.2fr 1fr 1fr;align-items:end}}
@@ -628,7 +678,7 @@ footer b{color:var(--paper)}
               <div class="days" id="days" role="tablist" aria-label="Day"></div>
               <div class="times" id="times"></div>
               <p class="msg" id="slotMsg" hidden></p>
-              <button type="button" class="asap" id="asapBtn" aria-pressed="false"><span>Need it gone today? Ask for the soonest pickup</span><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+              <button type="button" class="asap" id="asapBtn" aria-pressed="false"><span>Need it gone today? Ask for the soonest pickup</span><i class="sw" aria-hidden="true"></i></button>
             </div>
 
             <div class="step" data-step="4">
@@ -637,7 +687,7 @@ footer b{color:var(--paper)}
               <label class="field"><span>Name</span><input id="fName" autocomplete="name" enterkeyhint="next" placeholder="First and last"></label>
               <label class="field"><span>Mobile phone</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="(865) 555-0123"></label>
               <label class="field"><span>Address</span><input id="fAddr" autocomplete="street-address" enterkeyhint="done" placeholder="Street and town"></label>
-              <label class="phot" id="photL"><input id="fPhotos" type="file" accept="image/*" multiple><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg><span id="photT">Add photos of the junk (optional)</span></label>
+              <label class="phot" id="photL"><input id="fPhotos" type="file" accept="image/*" multiple><span class="sic" aria-hidden="true"><svg class="i cam" width="20" height="20"><use href="#i-camera"/></svg><svg class="i ok" width="20" height="20"><use href="#i-check"/></svg></span><span id="photT">Add photos of the junk (optional)</span></label>
               <button type="button" class="more" id="moreBtn" aria-expanded="false">+ Add email or a note (optional)</button>
               <div id="moreBox" hidden>
                 <label class="field"><span>Email</span><input id="fEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"></label>
@@ -799,11 +849,12 @@ footer b{color:var(--paper)}
     dbox.innerHTML=SL.map((d,i)=>{ const p=d.label.split(' '); return '<button type="button" class="day" role="tab" aria-selected="'+(i===selDay)+'" data-i="'+i+'"><small>'+p[0]+'</small><b>'+p[2]+'</b><i>'+d.times.length+' open</i></button>'; }).join('');
     tbox.innerHTML=SL[selDay].times.map((t,k)=>'<button type="button" class="time" aria-pressed="'+(!!S.slot&&S.slot.start===t.start)+'" data-k="'+k+'">'+t.label+'</button>').join('');
     if(!RM){ tbox.classList.remove('swap'); void tbox.offsetWidth; tbox.classList.add('swap'); } }
-  $('#days').addEventListener('click',e=>{ const b=e.target.closest('.day'); if(!b||!SL||!SL.length) return; selDay=+b.dataset.i; renderSlots(); });
+  $('#days').addEventListener('click',e=>{ const b=e.target.closest('.day'); if(!b||!SL||!SL.length) return; const old=$('#days .day[aria-selected=true]'), ox=old?old.offsetLeft:null; selDay=+b.dataset.i; renderSlots();
+    const nw=$('#days .day[aria-selected=true]'); if(!RM&&nw&&ox!==null&&ox!==nw.offsetLeft){ nw.style.transition='none'; nw.style.setProperty('--fx',(ox-nw.offsetLeft)+'px'); void nw.offsetWidth; nw.style.transition=''; requestAnimationFrame(()=>nw.style.setProperty('--fx','0px')); } });
   $('#times').addEventListener('click',e=>{ const b=e.target.closest('.time'); if(!b||!SL||!SL.length) return; const d=SL[selDay], t=d.times[+b.dataset.k], p=d.label.split(' ');
     S.slot={start:t.start,label:p[0]+', '+p[1]+' '+p[2]+' at '+t.label,short:p[0]+' '+t.label}; S.asap=false; S.when=S.slot.label;
     $$('#times .time').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); $('#asapBtn').setAttribute('aria-pressed','false'); setTimeout(()=>go(4),RM?0:240); });
-  $('#asapBtn').addEventListener('click',()=>{ S.slot=null; S.asap=true; S.when=(SL&&SL.length)?'Soonest pickup, today if possible':'Call me to set a time'; $('#asapBtn').setAttribute('aria-pressed','true'); $$('#times .time').forEach(x=>x.setAttribute('aria-pressed','false')); setTimeout(()=>go(4),RM?0:240); });
+  $('#asapBtn').addEventListener('click',()=>{ S.slot=null; S.asap=true; S.when=(SL&&SL.length)?'Soonest pickup, today if possible':'Call me to set a time'; $('#asapBtn').setAttribute('aria-pressed','true'); const sw=$('#asapBtn .sw'); if(sw){ sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); } $$('#times .time').forEach(x=>x.setAttribute('aria-pressed','false')); setTimeout(()=>go(4),RM?0:240); });
 
   /* ---------- step 4: contact ---------- */
   $('#moreBtn').addEventListener('click',()=>{ $('#moreBox').hidden=false; $('#moreBtn').hidden=true; $('#fEmail').focus(); });
@@ -948,8 +999,9 @@ footer b{color:var(--paper)}
     $('#gNext').addEventListener('click',()=>g.scrollBy({left:step(),behavior:RM?'auto':'smooth'}));
     if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return; let down=false,x0=0,s0=0,moved=0;
     g.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; down=true; moved=0; x0=e.clientX; s0=g.scrollLeft; g.classList.add('drag'); g.setPointerCapture(e.pointerId); });
-    g.addEventListener('pointermove',e=>{ if(!down) return; moved=e.clientX-x0; g.scrollLeft=s0-moved; });
-    const up=()=>{ if(!down) return; down=false; g.classList.remove('drag'); const w=step(); g.scrollTo({left:Math.round(g.scrollLeft/w)*w,behavior:'smooth'}); };
+    g.addEventListener('pointermove',e=>{ if(!down) return; moved=e.clientX-x0; const want=s0-moved, max=g.scrollWidth-g.clientWidth; g.scrollLeft=want;
+      const over=want<0?-want:want>max?max-want:0; g.style.transform=over?'translate3d('+(Math.sign(over)*Math.pow(Math.abs(over),.7)).toFixed(1)+'px,0,0)':''; });
+    const up=()=>{ if(!down) return; down=false; g.classList.remove('drag'); if(g.style.transform){ g.classList.add('band'); g.style.transform=''; setTimeout(()=>g.classList.remove('band'),380); } const w=step(); g.scrollTo({left:Math.round(g.scrollLeft/w)*w,behavior:'smooth'}); };
     g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); })();
   $$('#barQ,#areaQ,#revQ').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); $('#quote').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); }));
 })();
