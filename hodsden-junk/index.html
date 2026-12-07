@@ -84,7 +84,7 @@ header.top.solid{background:rgb(12 15 11 / .96);box-shadow:0 1px 0 rgb(255 255 2
 @media(min-width:960px){.links{display:flex;gap:26px}.links a{position:relative;text-decoration:none;font-weight:600;font-size:var(--f-small);color:#dfe4d9;padding:6px 0}
   .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--lime);transform:scaleX(0);transform-origin:right;transition:transform 260ms var(--ease-out)}}
 @media(hover:hover) and (pointer:fine){.links a:hover::after{transform:scaleX(1);transform-origin:left}}
-.callbtn{padding:10px 14px;font-size:var(--f-small)}
+.callbtn{padding:0 14px;height:42px;font-size:var(--f-small)}
 .cl-s{display:none}@media(max-width:560px){.cl-l{display:none}.cl-s{display:inline}}
 
 /* ---------- opener: his logo wipes up, then the curtain lifts ---------- */
@@ -102,7 +102,7 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg in oklch,#0c0f0b 0%,#121710 60%,#1a2117 100%)}
 .mtn{position:absolute;left:0;right:0;bottom:0;z-index:-1;width:100%;height:auto;color:#1f2a1b;will-change:transform}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding-top:138px;padding-bottom:72px;width:100%}
-@media(min-width:960px){.hgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-top:150px;padding-bottom:96px}}
+@media(min-width:960px){.hgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:150px;padding-bottom:96px}}
 .hero h1{font-size:var(--f-hero);line-height:.84;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;margin:0 0 28px}
 .hero h1 .ln{display:block;overflow:hidden;padding:0 .08em .05em 0}
 .hero h1 .ln>span{display:block}
@@ -134,6 +134,7 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 .take .row span{display:inline-flex;align-items:center;gap:28px}
 .take .row span::after{content:"";width:12px;height:12px;background:var(--lime-ink);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.55}
 .take .row.b{color:#34521a}
+.take .rows{-webkit-mask-image:linear-gradient(90deg in oklch,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg in oklch,transparent,#000 9%,#000 91%,transparent);margin:var(--gap-1) 0 0}
 .take p{margin:var(--gap-2) 0 0;font-weight:600;max-width:46ch}
 
 /* ---------- how it works ---------- */
@@ -144,10 +145,8 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 .steps .pic::before{content:"";position:absolute;inset:-4px;clip-path:var(--badge);background:var(--lime)}
 .steps .pic .in{position:absolute;inset:0;clip-path:var(--badge);overflow:hidden;background:var(--char2)}
 .steps .pic img{width:100%;height:100%;object-fit:cover}
-.steps .done{display:grid;place-items:center;background:var(--ink)}
-.steps .done b{font-family:var(--d);font-style:italic;font-weight:800;text-transform:uppercase;font-size:var(--f-head);color:var(--lime);line-height:1}
-.steps h3{display:flex;align-items:baseline;gap:12px;font-size:var(--f-body);font-family:var(--b);font-weight:800}
-.steps h3 span{font-family:var(--d);font-style:italic;font-size:var(--f-head);line-height:.8;color:var(--lime-d)}
+.steps h3{font-size:var(--f-body);font-family:var(--b);font-weight:800;line-height:1.3}
+.steps h3 span{display:block;font-size:var(--f-small);font-weight:700;color:var(--lime-d);margin-bottom:4px}
 .steps p{margin:8px 0 0;color:var(--muted);max-width:34ch}
 .js .steps .pic .in{clip-path:polygon(0 100%,50% 100%,100% 100%,100% 100%,0 100%);transition:clip-path 800ms var(--ease-in-out)}
 .js .steps .pic::before{opacity:0;transition:opacity 400ms var(--ease-out) 500ms}
@@ -171,6 +170,7 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 @media(max-width:959px){.checks,.qsec .ibx{display:none}}
 .ibx{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--lime-d);text-decoration:none}
 .ibx:hover{text-decoration:underline}
+@media(min-width:960px){.qsec .scr{height:740px}.qlay{align-items:center}}
 .qsec .qt{box-shadow:0 1px 2px rgb(12 15 11 / .05),0 24px 60px -28px rgb(12 15 11 / .35)}
 @media(min-width:960px){.qsec .frame{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 60px 80px -44px rgb(12 15 11 / .55)}}
 .qn .lb{color:var(--muted)!important}
@@ -209,13 +209,15 @@ body>.qn .lb{display:inline-block;background:var(--ink);color:#e3e8dc!important;
 .towns li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
 .towns b{font-family:var(--d);font-style:italic;font-weight:800;text-transform:uppercase;font-size:var(--f-head);line-height:1}
 .towns span{color:var(--muted);font-size:var(--f-small);text-align:right}
+@media(max-width:560px){.towns li{flex-direction:column;align-items:flex-start;gap:2px}.towns span{text-align:left}}
 .actx{display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:560px){.actx .btn{flex:1 1 0;padding:15px 12px}}
 
 /* ---------- footer ---------- */
 footer{background:var(--ink);color:#b9c0b1;padding:56px 0 calc(110px + env(safe-area-inset-bottom,0px));font-size:var(--f-small)}
 footer .wrap{display:grid;gap:var(--gap-2)}
-@media(min-width:860px){footer .wrap{grid-template-columns:auto 1fr auto;align-items:start;gap:56px}footer{padding-bottom:40px}}
+@media(min-width:860px){footer .wrap{grid-template-columns:1fr auto;align-items:start;gap:56px}footer{padding-bottom:40px}}
+.fbr{display:flex;flex-direction:column;gap:var(--gap-1)}
 .flogo{width:200px;height:auto}
 .fcol{display:flex;flex-direction:column;gap:8px}
 .fcol b{color:#eef0ea;margin-bottom:4px}
@@ -223,7 +225,7 @@ footer a{color:#b9c0b1;text-decoration:none;white-space:nowrap}
 footer a.ph{color:#eef0ea;font-weight:700}
 @media(hover:hover) and (pointer:fine){footer a:hover{color:#eef0ea}}
 .fcols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media(min-width:860px){.fcols{grid-column:3;display:flex;gap:56px}}
+@media(min-width:860px){.fcols{display:flex;gap:56px}}
 .fcred{margin:0;padding-top:var(--gap-1);border-top:1px solid rgb(255 255 255 / .1);color:#868e7f;grid-column:1/-1}
 .fcred a{text-decoration:underline}
 .fdesc{margin:0;max-width:30ch}
@@ -492,8 +494,8 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 
 <section class="take" id="what" aria-labelledby="takeT">
   <div class="wrap"><h2 id="takeT">If it&#8217;s junk, it goes.</h2></div>
-  <div class="row a" data-dir="-1"><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span><span>Pianos</span><span>Hot tubs</span><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span></div>
-  <div class="row b" data-dir="1"><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span><span>Whole houses</span><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span></div>
+  <div class="rows"><div class="row a" data-dir="-1"><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span><span>Pianos</span><span>Hot tubs</span><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span></div>
+  <div class="row b" data-dir="1"><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span><span>Whole houses</span><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span></div></div>
   <div class="wrap"><p>Furniture, appliances, cleanouts and construction mess. If you can point at it, Allen can load it and haul it off.</p></div>
 </section>
 
@@ -502,9 +504,9 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
     <h2 id="howT" class="reveal">How it <em>works</em></h2>
     <p class="lead reveal">No visit needed for most jobs. Photos are usually enough for a price.</p>
     <ol class="steps" data-group>
-      <li class="reveal"><div class="pic"><div class="in"><img src="img/porch.jpg" alt="Covered porch piled with boxes, bags of cans and old patio chairs before a cleanout" loading="lazy" width="1099" height="880"></div></div><h3><span>1</span>Send a few photos</h3><p>Tell Allen what needs to go and snap the pile. Takes about a minute.</p></li>
-      <li class="reveal"><div class="pic"><div class="in"><img src="img/debris.jpg" alt="Pile of torn-out deck boards and tile beside a house" loading="lazy" width="1000" height="1331"></div></div><h3><span>2</span>Get your quote</h3><p>He looks it over and texts you a price and a time that works.</p></li>
-      <li class="reveal"><div class="pic"><div class="in done"><b>Gone.</b></div></div><h3><span>3</span>He hauls it off</h3><p>He shows up when he says, loads everything and cleans up after.</p></li>
+      <li class="reveal"><div class="pic"><div class="in"><img src="img/porch.jpg" alt="Covered porch piled with boxes, bags of cans and old patio chairs before a cleanout" loading="lazy" width="1099" height="880"></div></div><h3><span>Step 1</span>Send a few photos</h3><p>Tell Allen what needs to go and snap the pile. Takes about a minute.</p></li>
+      <li class="reveal"><div class="pic"><div class="in"><img src="img/debris.jpg" alt="Pile of torn-out deck boards and tile beside a house" loading="lazy" width="1000" height="1331"></div></div><h3><span>Step 2</span>Get your quote</h3><p>He looks it over and texts you a price and a time that works.</p></li>
+      <li class="reveal"><div class="pic"><div class="in"><img src="img/trailer.jpg" alt="Hodsden&#8217;s trailer loaded and ready to haul off" loading="lazy" width="1000" height="997" style="object-position:30% 80%"></div></div><h3><span>Step 3</span>He hauls it off</h3><p>He shows up when he says, loads everything and cleans up after.</p></li>
     </ol>
   </div>
 </section>
@@ -617,8 +619,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 </main>
 
 <footer><div class="wrap">
-  <img class="flogo" src="img/logo.webp" alt="Hodsden&#8217;s Junk Removal logo" width="900" height="603" loading="lazy">
-  <p class="fdesc">Locally owned junk removal and cleanouts around Knoxville, TN.</p>
+  <div class="fbr"><img class="flogo" src="img/logo.webp" alt="Hodsden&#8217;s Junk Removal logo" width="900" height="603" loading="lazy"><p class="fdesc">Locally owned junk removal and cleanouts around Knoxville, TN.</p></div>
   <div class="fcols">
     <div class="fcol"><b>Call or text</b><a class="ph" href="tel:+18653845247">(865) 384-5247</a><a href="mailto:allenhodsden@aol.com">allenhodsden@aol.com</a></div>
     <nav class="fcol" aria-label="Footer"><b>On this page</b><a href="#what">What we take</a><a href="#how">How it works</a><a href="#quote">Get a quote</a><a href="#reviews">Reviews</a></nav>
@@ -746,10 +747,10 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
   const rows=$$('.take .row'), take=$('.take'), mtn=$('#mtn'), himg=$('#hbadge img');
   let VH=innerHeight, TT=0;
   const top=el=>{ let t=0; while(el){ t+=el.offsetTop; el=el.offsetParent; } return t; };
-  function measure(){ VH=innerHeight; TT=top(take); update(); }
+  function measure(){ VH=innerHeight; TT=top(take); rows.forEach(r=>{ const sp=r.children; r._w=sp[0].offsetWidth+sp[1].offsetWidth+56; }); update(); }
   function update(){ const y=scrollY; solid(); if(RM) return;
     if(y<VH*1.2){ mtn.style.transform='translate3d(0,'+(y*.18).toFixed(1)+'px,0)'; himg.style.setProperty('--hs',(1.06-Math.min(y/VH,1)*.06).toFixed(4)); }
-    const d=y+VH-TT; if(d>-200&&d<VH*2.5) rows.forEach(r=>r.style.transform='translate3d('+((+r.dataset.dir)*d*.18-(r.dataset.dir==='1'?260:0)).toFixed(1)+'px,0,0)'); }
+    const d=y+VH-TT; if(d>-200&&d<VH*2.5) rows.forEach(r=>{ const k=+r.dataset.dir, x=k<0?24-d*.16:Math.min(0,-r._w+d*.16); r.style.transform='translate3d('+x.toFixed(1)+'px,0,0)'; }); }
   let tick=false; addEventListener('scroll',()=>{ if(tick) return; tick=true; requestAnimationFrame(()=>{ update(); tick=false; }); },{passive:true});
   addEventListener('resize',()=>requestAnimationFrame(measure),{passive:true}); addEventListener('load',measure); if(document.fonts) document.fonts.ready.then(measure); measure();
 
