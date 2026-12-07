@@ -71,7 +71,7 @@ section{position:relative}
 
 /* ---------- header: his real wordmark left, links and call right ---------- */
 header.top{position:fixed;inset:0 0 auto 0;z-index:30;background:rgb(12 15 11 / .0);transition:background-color 300ms var(--ease-out),box-shadow 300ms var(--ease-out)}
-header.top.solid{background:rgb(12 15 11 / .96);box-shadow:0 1px 0 rgb(255 255 255 / .07)}
+header.top.solid{background:var(--ink);box-shadow:0 1px 0 rgb(255 255 255 / .07)}
 .pv{display:flex;justify-content:center;align-items:center;gap:12px;white-space:nowrap;background:var(--stone);color:#1d2a14;font-size:var(--f-small);font-weight:700;padding:6px 14px;line-height:1.3}
 .pv a{display:inline-flex;align-items:center;gap:6px;background:#1d2a14;color:#e6efd9;text-decoration:none;padding:5px 11px;border-radius:var(--r-btn);font-weight:800}
 .pv-l{display:inline}@media(max-width:520px){.pv-l{display:none}}
@@ -101,7 +101,7 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 .hero{background:var(--ink);color:#eef0ea;min-height:100svh;display:flex;align-items:center;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg in oklch,#0c0f0b 0%,#121710 60%,#1a2117 100%)}
 .mtn{position:absolute;left:0;right:0;bottom:0;z-index:-1;width:100%;height:auto;color:#1f2a1b;will-change:transform}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding-top:138px;padding-bottom:72px;width:100%}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding-top:138px;padding-bottom:48px;width:100%}
 @media(min-width:960px){.hgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding-top:150px;padding-bottom:96px}}
 .hero h1{font-size:var(--f-hero);line-height:.84;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;margin:0 0 28px}
 .hero h1 .ln{display:block;overflow:hidden;padding:0 .08em .05em 0}
@@ -130,11 +130,11 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 /* ---------- lime band: everything he hauls, two rows drifting with the scroll ---------- */
 .take{background:var(--lime);color:var(--lime-ink);overflow:hidden;padding:clamp(48px,7vw,80px) 0}
 .take h2{color:var(--lime-ink)}
-.take .row{display:flex;gap:28px;white-space:nowrap;font-family:var(--d);font-style:italic;font-weight:800;text-transform:uppercase;font-size:var(--f-head);line-height:1.05;will-change:transform}
-.take .row span{display:inline-flex;align-items:center;gap:28px}
-.take .row span::after{content:"";width:12px;height:12px;background:var(--lime-ink);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.55}
-.take .row.b{color:#34521a}
-.take .rows{-webkit-mask-image:linear-gradient(90deg in oklch,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg in oklch,transparent,#000 9%,#000 91%,transparent);margin:var(--gap-1) 0 0}
+.items{list-style:none;margin:var(--gap-1) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgb(13 22 8 / .18)}
+@media(min-width:760px){.items{grid-template-columns:repeat(4,1fr)}}
+.items li{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgb(13 22 8 / .18);font-weight:800;font-size:var(--f-body);color:var(--lime-ink)}
+.items li::before{content:"";flex:none;width:10px;height:10px;background:var(--lime-ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.take h2{margin-bottom:var(--gap-2)}
 .take p{margin:var(--gap-2) 0 0;font-weight:600;max-width:46ch}
 
 /* ---------- how it works ---------- */
@@ -494,9 +494,8 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 
 <section class="take" id="what" aria-labelledby="takeT">
   <div class="wrap"><h2 id="takeT">If it&#8217;s junk, it goes.</h2></div>
-  <div class="rows"><div class="row a" data-dir="-1"><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span><span>Pianos</span><span>Hot tubs</span><span>Couches</span><span>Mattresses</span><span>Fridges</span><span>Washers</span></div>
-  <div class="row b" data-dir="1"><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span><span>Whole houses</span><span>Deck boards</span><span>Yard debris</span><span>Garages</span><span>Porches</span></div></div>
-  <div class="wrap"><p>Furniture, appliances, cleanouts and construction mess. If you can point at it, Allen can load it and haul it off.</p></div>
+  <div class="wrap"><ul class="items" data-group><li class="reveal">Couches</li><li class="reveal">Mattresses</li><li class="reveal">Fridges</li><li class="reveal">Washers &amp; dryers</li><li class="reveal">Pianos</li><li class="reveal">Hot tubs</li><li class="reveal">Deck boards</li><li class="reveal">Yard debris</li><li class="reveal">Garages</li><li class="reveal">Porches</li><li class="reveal">Sheds</li><li class="reveal">Whole houses</li></ul></div>
+  <div class="wrap"><p>If you can point at it, Allen can load it and haul it off.</p></div>
 </section>
 
 <section class="how pad" id="how" aria-labelledby="howT">
