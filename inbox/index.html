@@ -480,7 +480,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
   const PH={};   // customer photos already fetched this visit, by file id
   /* Demo mode: realistic sample bookings (dates relative to today) so every feature shows: emergency, new, confirmed,
      notes, a full week, and done/canceled in Past. Bookings made on the demo site are added on top. */
-  const CLIENTS={gonzalez:{name:'Gonzalez Tree Service',trade:'tree',place:'ChIJoU4g3bZk3QARI8rUgk4-x9k'},hooks:{name:'Hooks Lawn And More',trade:'lawn',place:'ChIJVTUDu7NHXIgRRcbJ3Kj0xsA'},williams:{name:'Williams Removal Services',trade:'junk',place:'ChIJcSu2vn8fGkMRwg1ROkNXCzY'},medlins:{name:'Medlins Hauling Service+',trade:'junk'},etfence:{name:'East Tennessee Fence Co.',trade:'fence',place:'ChIJcaykbysfXIgRMr5AbFJfL1M'},knoxfantasy:{name:'Knox Fantasy Christmas Lights',trade:'lights',place:'ChIJfR8QkVPj0yoRCN1JN_u-Lcw'},hardinvalley:{name:'Hardin Valley Tree & More',trade:'treehv'},ferree:{name:'Ferree Guttering',trade:'gutters',place:'ChIJpwvqIP0FXIgRTRJ7ZyhxMz0'},abcfence:{name:'ABC Fence Co',trade:'fenceabc',place:'ChIJf4SHHhMJXIgR7VGDjnJ8mWQ'},tint441:{name:'441 Tint and Detail',trade:'tint'},dmelectric:{name:'DM Electric & Remodel',trade:'electric'},hodsden:{name:'Hodsden’s Junk Removal',trade:'junk'},rodriguez:{name:'Rodriguez Car Detailing',trade:'mobiledetail'}};
+  const CLIENTS={gonzalez:{name:'Gonzalez Tree Service',trade:'tree',place:'ChIJoU4g3bZk3QARI8rUgk4-x9k'},hooks:{name:'Hooks Lawn And More',trade:'lawn',place:'ChIJVTUDu7NHXIgRRcbJ3Kj0xsA'},williams:{name:'Williams Removal Services',trade:'junk',place:'ChIJcSu2vn8fGkMRwg1ROkNXCzY'},medlins:{name:'Medlins Hauling Service+',trade:'junk'},etfence:{name:'East Tennessee Fence Co.',trade:'fence',place:'ChIJcaykbysfXIgRMr5AbFJfL1M'},knoxfantasy:{name:'Knox Fantasy Christmas Lights',trade:'lights',place:'ChIJfR8QkVPj0yoRCN1JN_u-Lcw'},hardinvalley:{name:'Hardin Valley Tree & More',trade:'treehv'},ferree:{name:'Ferree Guttering',trade:'gutters',place:'ChIJpwvqIP0FXIgRTRJ7ZyhxMz0'},abcfence:{name:'ABC Fence Co',trade:'fenceabc',place:'ChIJf4SHHhMJXIgR7VGDjnJ8mWQ'},tint441:{name:'441 Tint and Detail',trade:'tint'},dmelectric:{name:'DM Electric & Remodel',trade:'electric'},hodsden:{name:'Hodsden’s Junk Removal',trade:'junkreq',req:true},rodriguez:{name:'Rodriguez Car Detailing',trade:'mobiledetail'}};
   const SAMPLE_SETS={
     electric:[
       {urgent:1, mins:-12, status:'New', service:'Repair or outlets', details:'Repair or outlets, part of the house lost power: $200–$500', lo:200, hi:500, name:'Dale Whitaker', addr:'1418 Pine Hollow Rd, Knoxville', notes:'Kitchen and living room went dead after the storm. Breakers look fine.'},
@@ -490,6 +490,14 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
       {day:5, hour:10, status:'New', service:'Remodel', details:'Remodel, bathroom: $9,000–$20,000; New circuits: $800–$2,500', lo:9800, hi:22500, name:'Tom Reynolds', addr:'301 Willow Bend Dr, Maryville', notes:'Master bath, want a walk-in shower and better lighting.'},
       {day:-2, hour:10, status:'Done', service:'Generator hookup', details:'Generator hookup, inlet + interlock: $650–$1,200', lo:650, hi:1200, name:'Carol Jennings', addr:'64 Birch Ct, Oak Ridge'},
       {day:-1, hour:15, status:'Canceled', service:'Repair or outlets', details:'Repair or outlets, outlet or switch not working: $125–$225', lo:125, hi:225, name:'Kevin Ortiz', addr:'19 Dogwood Ln, Lenoir City'}],
+    junkreq:[
+      {urgent:1, mins:-12, status:'New', service:'Junk removal', details:'Quote request: Half a trailer · As soon as possible · 3 photos attached', lo:0, hi:0, name:'Dale Whitaker', addr:'1418 Tazewell Pike, Knoxville', notes:'Old couch, a recliner and a dryer in the garage. Need it out before Friday.'},
+      {req:1, mins:-95, status:'New', service:'Cleanout', details:'Quote request: A garage, shed or basement · This week · 5 photos attached', lo:0, hi:0, name:'Maria Lopez', addr:'2905 Alcoa Hwy, Alcoa', notes:'Basement cleanout after my mom moved. Stairs going down.'},
+      {req:1, mins:-260, status:'New', service:'Heavy item', details:'Quote request: A hot tub · Next week · 2 photos attached', lo:0, hi:0, name:'Greg Patton', addr:'118 Harbor View Dr, Lenoir City', notes:'Hot tub is drained and unplugged. Back deck, side gate access.'},
+      {day:1, hour:9, status:'Confirmed', service:'Debris haul-off', details:'Quote request: Half a trailer · This week · You quoted $275', lo:275, hi:275, name:'Brian Keller', addr:'2210 Laurel Bluff Dr, Knoxville', notes:'Old deck boards stacked by the driveway. Gate code 4512.'},
+      {day:3, hour:13, status:'Confirmed', service:'Junk removal', details:'Quote request: A few items · I\u2019m flexible · You quoted $120', lo:120, hi:120, name:'Linda Sharpe', addr:'6012 Rutledge Pike, Knoxville'},
+      {day:-2, hour:10, status:'Done', service:'Cleanout', details:'Quote request: One room or a porch · You quoted $350', lo:350, hi:350, name:'Carol Jennings', addr:'905 Callahan Dr, Knoxville'},
+      {day:-1, hour:15, status:'Canceled', service:'Junk removal', details:'Quote request: About a pickup load · Went with someone else', lo:0, hi:0, name:'Kevin Ortiz', addr:'2600 Copeland Rd, Powell'}],
     mobiledetail:[
       {urgent:1, mins:-15, status:'New', service:'Interior detail', details:'SUV · Pet hair, Stains or odor', lo:190, hi:280, name:'Jordan Hayes', addr:'1402 Emory Rd, Powell', notes:'Kid spilled a milkshake in the back seat. Any chance tomorrow morning?'},
       {day:1, hour:9, status:'New', service:'Full detail', details:'SUV · Pet hair', lo:220, hi:290, name:'Maria Lopez', addr:'4718 Clinton Hwy, Knoxville', notes:'At my work, gray Honda Pilot in the back lot. · Prefers Spanish'},
@@ -589,8 +597,8 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
   function samples(){
     const now=new Date(), set=SAMPLE_SETS[CL().trade]||SAMPLE_SETS.generic; let st={}, mv={}, oc={}; try{ st=JSON.parse(localStorage.getItem('pw_demo_status_'+C)||'{}'); mv=JSON.parse(localStorage.getItem('pw_demo_moves_'+C)||'{}'); oc=JSON.parse(localStorage.getItem('pw_demo_out_'+C)||'{}'); }catch(e){}
     return set.map((x,i)=>{ let when=null;
-      if(!x.urgent){ when=new Date(now.getFullYear(),now.getMonth(),now.getDate()+x.day,x.hour); if(x.day>0&&when.getDay()===0) when.setDate(when.getDate()+1); }
-      const created=x.urgent?new Date(now.getTime()+x.mins*60000):new Date((when||now).getTime()-3*864e5);
+      if(!x.urgent&&!x.req){ when=new Date(now.getFullYear(),now.getMonth(),now.getDate()+x.day,x.hour); if(x.day>0&&when.getDay()===0) when.setDate(when.getDate()+1); }
+      const created=(x.urgent||x.req)?new Date(now.getTime()+x.mins*60000):new Date((when||now).getTime()-3*864e5);
       const id='S-'+i, moved=mv[id]?new Date(mv[id]):null; if(moved) when=moved;
       const out=oc[id]||(x.status==='Done'?{o:'Won',v:Math.round((x.lo+x.hi)/100)*50}:{o:'',v:''});
       return {id, sample:true, created:created.toISOString(), client:C, status:st[id]||x.status, slotStart:when?when.toISOString():'', service:x.service, details:x.details,
@@ -1050,7 +1058,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
     return [...mine.map(l=>Object.assign({},l,{mine:true})),...sample].map(l=>Object.assign(l,ops[l.id]||{})).filter(l=>!l.deleted); }
   function renderLeadBn(){ const n=LEADS.filter(l=>!l.optOut&&!l.contactedAt&&!l.textedAt).length, all=LEADS.filter(l=>!l.optOut).length, el=$('#leadBn');
     el.hidden=!all||EX; if(!all) return;
-    el.innerHTML='<i>'+all+'</i><span><b>'+(all===1?'1 person':all+' people')+' got a price but didn’t book</b>'+(n?n+' not contacted yet':'All contacted')+'</span><em>Follow up ›</em>'; }
+    el.innerHTML='<i>'+all+'</i><span><b>'+(all===1?'1 person':all+' people')+(CL().req?' started a quote request but didn’t send it</b>':' got a price but didn’t book</b>')+(n?n+' not contacted yet':'All contacted')+'</span><em>Follow up ›</em>'; }
   $('#leadBn').addEventListener('click',openLeads);
   const priceOf=l=>l.estimateLow?(+l.estimateHigh&&+l.estimateHigh!==+l.estimateLow?fmt(l.estimateLow)+' – '+fmt(l.estimateHigh):fmt(l.estimateLow)):'';
   const whenAgo=iso=>{ const d=new Date(iso); return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
@@ -1061,7 +1069,8 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
       '<span class="chip">From '+esc(l.source||'Website')+'</span>'+(l.contactedAt?'<span class="chip ok">Contacted '+esc(ago(l.contactedAt))+'</span>':'')+(l.textedAt?'<span class="chip ok">Auto-texted '+esc(ago(l.textedAt))+'</span>':'')+
       '<div class="acts" style="grid-template-columns:repeat('+(l.email?3:2)+',minmax(0,1fr))"><a class="call" href="tel:'+esc(tel)+'" data-lact="call">'+IC.call+'Call</a><a href="#" data-lact="text">'+IC.text+'Text</a>'+(l.email?'<a href="#" data-lact="email">'+IC.note+'Email</a>':'')+'</div>'+
       '<div class="alts"><button class="alt" type="button" data-lop="contacted">'+(l.contactedAt?'Contacted again':'Mark contacted')+'</button><button class="alt" type="button" data-lop="dnc">Don’t contact</button><button class="alt" type="button" data-lop="delete">Delete</button></div></div>'; }
-  function openLeads(){ $('#ldTpl').hidden=true; $('#ldTxt').value=FOLLOW||DEFAULT_FOLLOW; drawLeads(); show('#ldSheet'); }
+  function openLeads(){ if(CL().req){ const hp=document.querySelector('#ldSheet .sh-help'); if(hp) hp.textContent='They started a quote request but didn’t send it. A quick text often wins the job.'; } return openLeads0.apply(this,arguments); }
+  function openLeads0(){ $('#ldTpl').hidden=true; $('#ldTxt').value=FOLLOW||DEFAULT_FOLLOW; drawLeads(); show('#ldSheet'); }
   function drawLeads(){ $('#ldList').innerHTML=LEADS.length?LEADS.map(leadCard).join(''):'<p class="msg" style="padding:28px 8px">No incomplete leads right now.</p>';
     if(DEMO&&!EX) $('#ldList').insertAdjacentHTML('afterbegin','<p class="fine" style="margin:0 2px 10px">In the live app, someone shows up here 30 minutes after they stop without booking.</p>'); }
   function fill(tpl,l,link){ const est=priceOf(l); return String(tpl||DEFAULT_FOLLOW).replace(/\{first\}/g,String(l.name||'').split(' ')[0]||'there').replace(/\{business\}/g,$('#biz').textContent.trim())
