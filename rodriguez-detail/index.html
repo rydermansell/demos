@@ -7,7 +7,7 @@
 <meta property="og:image" content="https://getpricewink.com/demos/rodriguez-detail/img/gc-after.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080d1f">
-<script>(function(d){d.classList.add('js');try{if(localStorage.getItem('rcdLang')==='es')d.lang='es'}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('rcdIntro1'))d.classList.add('seen');else sessionStorage.setItem('rcdIntro1','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');try{if(localStorage.getItem('rcdLang')==='es')d.lang='es'}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');d.classList.add('seen')})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -90,16 +90,7 @@ header.top.solid{background:var(--navy);box-shadow:0 1px 0 rgb(255 255 255 / .07
 .callbtn{padding:0 14px;height:42px;font-size:var(--f-small)}
 @media(max-width:560px){.callbtn .cl-l{display:none}.callbtn{padding:0 12px}}
 
-/* ---------- opener: his badge spins up from the paint, then the curtain lifts ---------- */
-.opener{display:none}
-.motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:var(--navy);animation:rcdLift 720ms var(--ease-in-out) 1.6s forwards}
-.opener .lk{display:grid;justify-items:center;gap:18px}
-.opener img{width:min(46vw,190px);height:auto;transform:scale(.8) rotate(-12deg);opacity:0;animation:rcdBadge 900ms var(--ease-out) 120ms forwards}
-.opener b{font-family:var(--d);font-style:italic;font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(22px,6vw,32px);color:#eef1f7;clip-path:inset(0 100% 0 0);animation:rcdWipe 700ms var(--ease-in-out) 650ms forwards}
-@keyframes rcdBadge{to{transform:none;opacity:1}}
-@keyframes rcdWipe{to{clip-path:inset(0 0 0 0)}}
-@keyframes rcdLift{to{transform:translateY(-100%);visibility:hidden}}
-html{--intro:0s}html.motion:not(.seen){--intro:1.8s}
+html{--intro:0s}
 
 /* ---------- hero: slogan left, the before/after slider right ---------- */
 .hero{background:var(--navy);color:#eef1f7;min-height:100svh;display:flex;align-items:center;overflow:hidden;isolation:isolate}
@@ -462,7 +453,6 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.2h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
 </defs></svg>
 
-<div class="opener" aria-hidden="true"><div class="lk"><img src="img/logo.webp" alt="" width="400" height="400"><b>Rodriguez</b></div></div>
 
 <header class="top" id="hdr">
   <div class="pv"><span data-t="pv">Rodriguez preview by PriceWink<span class="pv-l">. Prices are samples</span></span><a href="../inbox/?c=rodriguez&amp;demo" target="_blank" rel="noopener"><span data-t="pvIb">See your inbox</span> <svg class="i" width="12" height="12" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
