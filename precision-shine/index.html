@@ -118,8 +118,8 @@ header.top.solid{background:var(--blk);box-shadow:0 1px 0 rgb(255 255 255 / .07)
 .shade .wrap{display:grid;gap:var(--gap-2)}
 @media(min-width:960px){.shade .wrap{grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}}
 .car{position:relative;border-radius:var(--r2);overflow:hidden;aspect-ratio:1179/740;background:var(--blk3)}
-.car img,.car svg{position:absolute;inset:0;width:100%;height:100%}
-.car svg polygon{fill:#05030a;opacity:var(--o,.25);transition:opacity 420ms var(--ease-out)}
+.car img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(4px);transition:opacity 380ms var(--ease-out),filter 380ms var(--ease-out)}
+.car img.on{opacity:1;filter:none}
 .car .tag{position:absolute;left:14px;top:14px;font-family:var(--d);font-weight:800;font-size:var(--f-small);color:#fff;background:rgb(11 9 16 / .72);padding:6px 10px;border-radius:var(--r-btn)}
 .shades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 var(--gap-1)}
 .shades button{border:0;border-radius:10px;background:var(--blk2);color:#efedf3;padding:12px 8px;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1);text-align:center;transition:transform var(--fast) var(--ease-out),box-shadow var(--base) var(--ease-out),background-color var(--base) var(--ease-out)}
@@ -502,14 +502,14 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
       <h2 id="shT" class="reveal">Pick your <em>shade</em></h2>
       <p class="lead reveal">Not sure how dark to go? Tap a shade and watch this Jeep&#8217;s windows change.</p>
       <div class="shades reveal" id="shades" role="group" aria-label="Tint shade">
-        <button type="button" data-o="0" style="--sw:.25" aria-pressed="false"><b>50%</b><small>Light</small><i class="sw"></i></button>
-        <button type="button" data-o=".28" style="--sw:.5" aria-pressed="true"><b>35%</b><small>Popular</small><i class="sw"></i></button>
-        <button type="button" data-o=".55" style="--sw:.75" aria-pressed="false"><b>20%</b><small>Dark</small><i class="sw"></i></button>
-        <button type="button" data-o=".82" style="--sw:1" aria-pressed="false"><b>5%</b><small>Limo</small><i class="sw"></i></button>
+        <button type="button" data-s="50" aria-pressed="false"><b>50%</b><small>Light</small></button>
+        <button type="button" data-s="35" aria-pressed="true"><b>35%</b><small>Popular</small></button>
+        <button type="button" data-s="20" aria-pressed="false"><b>20%</b><small>Dark</small></button>
+        <button type="button" data-s="5" aria-pressed="false"><b>5%</b><small>Limo</small></button>
       </div>
       <p class="snote reveal">A rough preview. Stop by and we&#8217;ll show you real film samples.</p>
     </div>
-    <div class="car reveal" id="car" style="--o:.28"><img src="img/jeep-shade.jpg" alt="Silver Jeep Wrangler with tinted windows, mountains behind" width="1179" height="740" loading="lazy"><svg viewBox="0 0 1179 740" preserveAspectRatio="none" aria-hidden="true"><polygon points="55,237 158,235 140,390 30,380"/><polygon points="180,230 326,228 320,412 178,405"/><polygon points="383,232 590,235 626,312 640,350 510,350 510,440 372,440 372,250"/></svg><span class="tag" id="shTag">35%</span></div>
+    <div class="car reveal" id="car"><img src="img/shade-50.jpg" alt="" width="1179" height="740" loading="lazy" data-s="50" aria-hidden="true"><img src="img/shade-35.jpg" alt="Silver Jeep Wrangler with tinted windows, mountains behind" width="1179" height="740" loading="lazy" data-s="35" class="on"><img src="img/shade-20.jpg" alt="" width="1179" height="740" loading="lazy" data-s="20" aria-hidden="true"><img src="img/shade-5.jpg" alt="" width="1179" height="740" loading="lazy" data-s="5" aria-hidden="true"><span class="tag" id="shTag">35%</span></div>
   </div>
 </section>
 
@@ -742,7 +742,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
   buildSvc(); go(1);
 
   /* shade picker */
-  const car=$('#car'); $$('#shades button').forEach(b=>b.addEventListener('click',()=>{ $$('#shades button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); car.style.setProperty('--o',b.dataset.o); $('#shTag').textContent=b.querySelector('b').textContent; }));
+  const car=$('#car'); $$('#shades button').forEach(b=>b.addEventListener('click',()=>{ $$('#shades button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); car.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.s===b.dataset.s)); $('#shTag').textContent=b.querySelector('b').textContent; }));
 
   /* owner alert: drops from the top on phones */
   { const qn=$('#qn'), home=$('#qtilt'), place=()=>{ if(innerWidth<960){ if(qn.parentElement!==document.body) document.body.appendChild(qn); } else if(qn.parentElement!==home) home.appendChild(qn); }; place(); addEventListener('resize',place,{passive:true}); }
