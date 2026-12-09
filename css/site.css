@@ -44,7 +44,7 @@ p,li{text-wrap:pretty}
 /* header: wordmark left, links and call right */
 header.top{position:sticky;top:0;z-index:30;background:var(--ink);box-shadow:0 1px 0 rgb(255 255 255 / .07)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:70px}
-.brand img{height:42px;width:auto}
+.brand img{height:44px;width:auto}
 .menu{display:flex;align-items:center;gap:26px}
 .links{display:none}
 @media(min-width:960px){.links{display:flex;gap:26px}.links a{position:relative;text-decoration:none;font-weight:600;font-size:var(--f-small);color:#dfe4d9;padding:6px 0}

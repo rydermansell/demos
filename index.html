@@ -78,7 +78,7 @@ header.top.solid{background:var(--ink);box-shadow:0 1px 0 rgb(255 255 255 / .07)
 .pv-l{display:inline}@media(max-width:520px){.pv-l{display:none}}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:70px}
 .brand{display:block;flex:none}
-.brand img{height:42px;width:auto}
+.brand img{height:44px;width:auto}
 @media(max-width:380px){.brand img{height:36px}}
 .menu{display:flex;align-items:center;gap:28px}
 .links{display:none}
@@ -491,6 +491,29 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 .fcols{grid-template-columns:1fr 1fr}
 @media(min-width:860px){.fcols{display:grid;grid-template-columns:repeat(4,auto);gap:48px}}
 footer a{white-space:normal}
+
+/* ---------- intro v2: logo sharpens in, lime underline sweeps, ink then lime panels wipe up, hero builds ---------- */
+.motion:not(.seen) .opener{background:none;animation:hjGone 1ms linear 2.25s forwards}
+.motion:not(.seen) .opener::before,.motion:not(.seen) .opener::after{content:"";position:absolute;inset:0}
+.motion:not(.seen) .opener::before{background:var(--lime);z-index:0;animation:hjWipe 620ms var(--ease-in-out) 1.5s forwards}
+.motion:not(.seen) .opener::after{background:var(--ink);z-index:1;animation:hjWipe 620ms var(--ease-in-out) 1.38s forwards}
+.motion:not(.seen) .opener img{position:relative;z-index:2;clip-path:none;opacity:0;transform:scale(.88) translateY(10px);filter:blur(14px);animation:hjLogoIn 820ms var(--ease-out) 120ms forwards,hjLogoOut 420ms var(--ease-in-out) 1.18s forwards}
+.motion:not(.seen) .opener i{z-index:2;bottom:auto;top:calc(50% + min(26vw,150px));animation:hjBar 700ms var(--ease-in-out) 520ms forwards,hjLogoOut 420ms var(--ease-in-out) 1.18s forwards}
+@keyframes hjLogoIn{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes hjLogoOut{to{opacity:0;transform:translateY(-18px) scale(.97)}}
+@keyframes hjWipe{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+@keyframes hjGone{to{visibility:hidden}}
+html.motion:not(.seen){--intro:1.55s}
+/* hero photo rises inside its badge frame, lime outline trails it */
+.motion .badge{animation:none!important;opacity:1!important;transform:none!important}
+.motion .badge .in,.motion .badge::before{opacity:0;transform:translateY(46px);animation:hjUp 1000ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + 260ms)}
+.motion .badge::before{animation-delay:calc(var(--intro) + 380ms)}
+.motion .badge img{animation:hjZoom 1500ms var(--ease-out) backwards;animation-delay:calc(var(--intro) + 260ms)}
+.motion .badge figcaption{opacity:0;animation:hjFade 600ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + 900ms)}
+.motion .mtn{opacity:0;animation:hjOp 1200ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + 100ms)}
+@keyframes hjUp{to{opacity:1;transform:none}}
+@keyframes hjZoom{from{transform:scale(1.22)}}
+@keyframes hjOp{to{opacity:1}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://www.hodsdensjunkremoval.com/#business", "name": "Hodsden's Junk Removal", "url": "https://www.hodsdensjunkremoval.com/", "telephone": "+1-865-384-5247", "email": "allenhodsden@gmail.com", "logo": "https://www.hodsdensjunkremoval.com/img/logo.webp", "image": "https://www.hodsdensjunkremoval.com/img/trailer.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Knoxville", "addressRegion": "TN", "postalCode": "37914", "addressCountry": "US"}, "areaServed": [{"@type": "City", "name": "Knoxville, TN"}, {"@type": "AdministrativeArea", "name": "Knox County, TN"}, {"@type": "AdministrativeArea", "name": "Blount County, TN"}, {"@type": "AdministrativeArea", "name": "Sevier County, TN"}, {"@type": "AdministrativeArea", "name": "Anderson County, TN"}, {"@type": "AdministrativeArea", "name": "Loudon County, TN"}, {"@type": "AdministrativeArea", "name": "Jefferson County, TN"}, {"@type": "AdministrativeArea", "name": "Hamblen County, TN"}, {"@type": "AdministrativeArea", "name": "Grainger County, TN"}, {"@type": "AdministrativeArea", "name": "Union County, TN"}, {"@type": "AdministrativeArea", "name": "Roane County, TN"}, {"@type": "AdministrativeArea", "name": "Campbell County, TN"}], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "17:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "08:00", "closes": "15:00"}], "description": "Locally owned junk removal, cleanouts, debris hauling and heavy item removal in Knoxville and East Tennessee.", "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Junk removal services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Furniture removal", "url": "https://www.hodsdensjunkremoval.com/furniture-removal/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Appliance removal", "url": "https://www.hodsdensjunkremoval.com/appliance-removal/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "House and garage cleanouts", "url": "https://www.hodsdensjunkremoval.com/cleanouts/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Yard waste removal", "url": "https://www.hodsdensjunkremoval.com/yard-waste-removal/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Construction debris removal", "url": "https://www.hodsdensjunkremoval.com/construction-debris-removal/"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hot tub, piano and heavy item removal", "url": "https://www.hodsdensjunkremoval.com/heavy-item-removal/"}}]}}, {"@type": "WebSite", "@id": "https://www.hodsdensjunkremoval.com/#website", "url": "https://www.hodsdensjunkremoval.com/", "name": "Hodsden's Junk Removal"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does junk removal cost in Knoxville?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on how much there is and how heavy it is. Send a few photos with the quote form or by text and we'll send you a price. You'll know the price before we load anything."}}, {"@type": "Question", "name": "Do you need to come look at it first?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Photos are enough to price most jobs. For a big cleanout we can stop by and take a look."}}, {"@type": "Question", "name": "Do I have to carry anything out?", "acceptedAnswer": {"@type": "Answer", "text": "No. We load it from wherever it is, from the basement to the back yard, and clean up after."}}, {"@type": "Question", "name": "What won't you take?", "acceptedAnswer": {"@type": "Answer", "text": "We can't haul hazardous stuff like chemicals, motor oil or wet paint. Not sure about something? Text us a photo and ask."}}, {"@type": "Question", "name": "What areas do you serve?", "acceptedAnswer": {"@type": "Answer", "text": "Knoxville and about 40 miles around it, including Knox, Blount, Sevier, Anderson, Loudon, Jefferson, Hamblen, Grainger, Union, Roane and Campbell counties."}}, {"@type": "Question", "name": "What are your hours?", "acceptedAnswer": {"@type": "Answer", "text": "Monday to Friday 8am to 5pm, and Saturday 8am to 3pm."}}, {"@type": "Question", "name": "How soon can you come out?", "acceptedAnswer": {"@type": "Answer", "text": "Text or call and we'll give you the soonest time we have. We confirm the time when we send your quote."}}]}]}</script>
 </head>
@@ -511,7 +534,7 @@ footer a{white-space:normal}
 
 <header class="top" id="hdr">
   <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="Hodsden's Junk Removal, home"><img src="/img/wordmark.webp" alt="Hodsden&#8217;s Junk Removal" width="560" height="128"></a>
+    <a class="brand" href="#top" aria-label="Hodsden's Junk Removal, home"><img src="/img/wordmark.webp" alt="Hodsden&#8217;s Junk Removal" width="640" height="160"></a>
     <div class="menu"><nav class="links" aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#quote">Get a quote</a></nav>
     <a class="btn q callbtn" href="tel:+18653845247"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg><span class="cl-l">(865) 384-5247</span><span class="cl-s">Call</span></a></div>
   </div>
