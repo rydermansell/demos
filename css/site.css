@@ -139,7 +139,7 @@ footer .wrap{display:grid;gap:var(--gap-2)}
 .flogo{width:200px;height:auto}
 .fdesc{margin:0;max-width:34ch}
 .fcols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media(min-width:860px){.fcols{grid-template-columns:repeat(4,auto);justify-content:space-between}}
+@media(min-width:860px){.fcols{grid-template-columns:repeat(5,auto);justify-content:space-between}}
 .fcol{display:flex;flex-direction:column;gap:8px}
 .fcol b{color:#eef0ea;margin-bottom:4px}
 footer a{color:#b9c0b1;text-decoration:none}
