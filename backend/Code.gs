@@ -268,7 +268,7 @@ function demoRequest_(d) {
   } else if (isAd) {
     const first = /^Facebook page:/i.test(f.interest);
     subject = (first ? 'Facebook page added: ' : 'New demo signup: ') + biz + (f.type ? ' (' + f.type + ')' : '');
-    const sms = 'Hey, it\'s Ryder from PriceWink! Got your request for ' + biz + ', I\'m starting on your demo now. Got any good pics of your work you could send me?';
+    const sms = 'Hey, it\'s Ryder from PriceWink! Got your request for ' + biz + ', I\'m starting on your demo now. Can you send me some pics of your work and your logo if you have one?';
     inner = '<h2 style="margin:0 0 4px;font-size:24px">' + esc_(biz) + '</h2>' +
       '<p style="margin:0 0 18px;color:#3a4556;font-size:16px">' + esc_([f.type, f.phone].filter(String).join(' · ')) + (src ? ' · from the <b>' + esc_(src) + '</b> ad' : '') + '</p>' +
       (first ? '<p style="margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#f5f1e8">' + esc_(f.interest) + '</p>' : '') +
