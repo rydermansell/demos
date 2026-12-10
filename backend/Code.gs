@@ -272,7 +272,7 @@ function demoRequest_(d) {
     inner = '<h2 style="margin:0 0 4px;font-size:24px">' + esc_(biz) + '</h2>' +
       '<p style="margin:0 0 18px;color:#3a4556;font-size:16px">' + esc_([f.type, f.phone].filter(String).join(' · ')) + (src ? ' · from the <b>' + esc_(src) + '</b> ad' : '') + '</p>' +
       (first ? '<p style="margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#f5f1e8">' + esc_(f.interest) + '</p>' : '') +
-      (digits.length === 10 ? btn('sms:+1' + digits + '?&body=' + encodeURIComponent(sms), 'Text them now', true) + btn('tel:+1' + digits, 'Call', false) : '') +
+      (digits.length === 10 ? btn('https://www.getpricewink.com/t/?n=' + digits + '&b=' + encodeURIComponent(sms), 'Text them now', true) + btn('tel:+1' + digits, 'Call', false) : '') +
       '<p style="margin:8px 0 0;font-size:13px;color:#6c7280">"Text them now" opens your messages with a hello already typed. Text back within 5 minutes if you can.</p>';
   } else {
     subject = 'Demo request: ' + biz + (f.type ? ' (' + f.type + ')' : '');
@@ -280,7 +280,7 @@ function demoRequest_(d) {
     inner = '<h2 style="margin:0 0 12px">New demo request</h2><table cellpadding="6" style="border-collapse:collapse">' +
       rows.map(r => '<tr><td style="color:#5d6459">' + esc_(r[0]) + '</td><td><b>' + esc_(r[1]) + '</b></td></tr>').join('') + '</table>' +
       (okEmail ? '<p>Reply to this email to answer ' + esc_(f.name.split(' ')[0]) + ' directly.</p>' : '') +
-      (digits.length === 10 ? '<p>' + btn('sms:+1' + digits, 'Text them', true) + btn('tel:+1' + digits, 'Call', false) + '</p>' : '');
+      (digits.length === 10 ? '<p>' + btn('https://www.getpricewink.com/t/?n=' + digits, 'Text them', true) + btn('tel:+1' + digits, 'Call', false) + '</p>' : '');
   }
   const mail = { to: MAIL_FROM || me, name: 'PriceWink website', subject: subject,
     htmlBody: '<div style="font-family:-apple-system,system-ui,sans-serif;font-size:15px;color:#0e1b2e;max-width:520px">' + inner + '</div>' };
