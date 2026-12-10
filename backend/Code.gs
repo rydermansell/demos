@@ -246,15 +246,46 @@ function demoRequest_(d) {
   if (d.website_url) return { ok: true };                                    // honeypot = bot
   const f = { name: clean_(d.name, 80), business: clean_(d.business, 100), email: clean_(d.email, 120), phone: clean_(d.phone, 30),
     type: clean_(d.type, 80), interest: clean_(d.interest, 80), bestTime: clean_(d.best_time, 40), page: clean_(d.page, 200) };
-  if (f.name.length < 2 || f.business.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return { ok: false, error: 'missing_fields' };
+  // the /demo ad page and /welcome send a placeholder email: treat it as "no email"
+  if (f.email.toLowerCase() === 'ads@getpricewink.com') f.email = '';
+  const digits = f.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+  if (f.business.length < 2 || (!okEmail && digits.length < 10 && f.type !== 'Onboarding')) return { ok: false, error: 'missing_fields' };
   if (!bump_(CacheService.getScriptCache(), 'demoreq_' + Math.floor(Date.now() / 3600000), 30, 3700)) return { ok: false, error: 'slow_down' };
   locked_(() => appendRowByHeader_(tab_('Demo requests', DEMO_COLS), DEMO_COLS, Object.assign({ date: new Date() }, f)));
   const me = Session.getEffectiveUser().getEmail() || MAIL_FROM;
-  const rows = [['Name', f.name], ['Business', f.business], ['Email', f.email], ['Phone', f.phone], ['Type of business', f.type], ['Interested in', f.interest], ['Best time', f.bestTime]].filter(r => r[1]);
-  sendMail_({ to: MAIL_FROM || me, name: 'PriceWink website', replyTo: f.email, subject: 'Demo request: ' + f.business + (f.type ? ' (' + f.type + ')' : ''),
-    htmlBody: '<div style="font-family:system-ui,sans-serif;font-size:15px;color:#121a14"><h2 style="margin:0 0 12px">New demo request</h2><table cellpadding="6" style="border-collapse:collapse">' +
+  const isAd = /ad signup|Facebook page:/i.test(f.interest), isOnb = f.type === 'Onboarding';
+  const src = (f.page.match(/utm_content=([\w-]+)/) || [])[1] || '';
+  const biz = f.business.replace(/ \(owner\)$/, '');
+  const btn = (href, label, dark) => '<a href="' + esc_(href) + '" style="display:inline-block;margin:0 10px 10px 0;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;' +
+    (dark ? 'background:#0e1b2e;color:#ffffff' : 'background:#ffc933;color:#1a1400') + '">' + label + '</a>';
+  let subject, inner;
+  if (isOnb) {
+    subject = 'Onboarding done: ' + biz;
+    inner = '<h2 style="margin:0 0 6px;font-size:22px">' + esc_(biz) + ' finished onboarding</h2>' +
+      '<p style="margin:0 0 16px;color:#3a4556">' + esc_(f.bestTime) + '</p>' +
+      '<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f5f1e8">' + esc_(f.interest) + '</p>';
+  } else if (isAd) {
+    const first = /^Facebook page:/i.test(f.interest);
+    subject = (first ? 'Facebook page added: ' : 'New demo signup: ') + biz + (f.type ? ' (' + f.type + ')' : '');
+    const sms = 'Hey, it\'s Ryder from PriceWink! Got your request for ' + biz + ', I\'m starting on your demo now. Got any good pics of your work you could send me?';
+    inner = '<h2 style="margin:0 0 4px;font-size:24px">' + esc_(biz) + '</h2>' +
+      '<p style="margin:0 0 18px;color:#3a4556;font-size:16px">' + esc_([f.type, f.phone].filter(String).join(' · ')) + (src ? ' · from the <b>' + esc_(src) + '</b> ad' : '') + '</p>' +
+      (first ? '<p style="margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#f5f1e8">' + esc_(f.interest) + '</p>' : '') +
+      (digits.length === 10 ? btn('sms:+1' + digits + '?&body=' + encodeURIComponent(sms), 'Text them now', true) + btn('tel:+1' + digits, 'Call', false) : '') +
+      '<p style="margin:8px 0 0;font-size:13px;color:#6c7280">"Text them now" opens your messages with a hello already typed. Text back within 5 minutes if you can.</p>';
+  } else {
+    subject = 'Demo request: ' + biz + (f.type ? ' (' + f.type + ')' : '');
+    const rows = [['Name', f.name], ['Business', biz], ['Email', f.email], ['Phone', f.phone], ['Type of business', f.type], ['Interested in', f.interest], ['Best time', f.bestTime]].filter(r => r[1]);
+    inner = '<h2 style="margin:0 0 12px">New demo request</h2><table cellpadding="6" style="border-collapse:collapse">' +
       rows.map(r => '<tr><td style="color:#5d6459">' + esc_(r[0]) + '</td><td><b>' + esc_(r[1]) + '</b></td></tr>').join('') + '</table>' +
-      '<p>Reply to this email to answer ' + esc_(f.name.split(' ')[0]) + ' directly.' + (f.phone ? ' Or <a href="tel:' + esc_(f.phone.replace(/[^\d+]/g, '')) + '">call ' + esc_(f.phone) + '</a>.' : '') + '</p></div>' });
+      (okEmail ? '<p>Reply to this email to answer ' + esc_(f.name.split(' ')[0]) + ' directly.</p>' : '') +
+      (digits.length === 10 ? '<p>' + btn('sms:+1' + digits, 'Text them', true) + btn('tel:+1' + digits, 'Call', false) + '</p>' : '');
+  }
+  const mail = { to: MAIL_FROM || me, name: 'PriceWink website', subject: subject,
+    htmlBody: '<div style="font-family:-apple-system,system-ui,sans-serif;font-size:15px;color:#0e1b2e;max-width:520px">' + inner + '</div>' };
+  if (okEmail) mail.replyTo = f.email;
+  sendMail_(mail);
   return { ok: true };
 }
 
