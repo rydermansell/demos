@@ -451,6 +451,7 @@ function book_(client, d) {
 }
 
 function notifyOwner_(client, b, range) {
+  if (!b.slotStart && /^Quote request/.test(String(b.details || ''))) return notifyOwnerQuote_(client, b);
   const inbox = ownerLink_(client);
   const subject = (b.urgent ? 'EMERGENCY request: ' : 'New booking: ') + b.service + ' - ' + b.slotLabel;
   const nPhotos = String(b.photos || '').split(',').filter(String).length;
@@ -461,8 +462,36 @@ function notifyOwner_(client, b, range) {
     '<p><a href="tel:' + b.phone.replace(/[^\d+]/g, '') + '">Call ' + esc_(b.name) + '</a> &nbsp;·&nbsp; <a href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">Directions</a> &nbsp;·&nbsp; <a href="' + inbox + '">Open your inbox</a></p>' +
     '<p style="color:#8a8f86;font-size:12px">Booking ' + b.id + ' · sent by PriceWink</p></div>';
   if (client.ownerEmail) sendMail_({ to: client.ownerEmail, subject: subject, htmlBody: html, replyTo: b.email || undefined, name: 'PriceWink bookings' });
-  const short = (b.urgent ? 'EMERGENCY: ' : 'New booking: ') + b.service + ', ' + b.slotLabel + '. ' + b.name + ' ' + b.phone + ', ' + b.address;
-  if (textOn_(client, 'alerts') && client.ownerCell) { try { sendSms_(client, client.ownerCell, short + '\nOpen: ' + inbox, 'alert'); } catch (err) { console.error(err); } }
+  ownerShortAlert_(client, b, inbox);
+}
+
+/** Quote requests (no time picked): the customer's photos go right in the email, with Call / Text / Directions buttons. No owner inbox needed. */
+function notifyOwnerQuote_(client, b) {
+  const subject = (b.urgent ? 'ASAP quote request: ' : 'New quote request: ') + b.service + ', ' + b.name;
+  const size = String(b.details || '').replace(/^Quote request:\s*/, '').split(' · ')[0];
+  const notes = String(b.notes || '').replace(/(^|\s·\s)\d+ photos? attached$/, '').trim();
+  const rows = [['Job', b.service], ['Load size', size], ['When', b.slotLabel], ['Name', b.name], ['Phone', b.phone], ['Email', b.email], ['Address', b.address], ['Notes', notes]].filter(r => r[1]);
+  const inline = {}, imgs = [];
+  String(b.photos || '').split(',').filter(String).forEach((id, i) => {
+    try { inline['p' + i] = DriveApp.getFileById(id).getBlob().setName('photo-' + (i + 1) + '.jpg'); imgs.push('<img src="cid:p' + i + '" alt="Photo ' + (i + 1) + '" style="display:block;width:100%;max-width:560px;height:auto;border-radius:10px;margin:0 0 10px">'); } catch (err) { console.error(err); }
+  });
+  const digits = String(b.phone).replace(/[^\d+]/g, '');
+  const btn = (href, label, main) => '<a href="' + href + '" style="display:inline-block;padding:12px 18px;margin:0 8px 8px 0;border-radius:8px;font-weight:700;text-decoration:none;' + (main ? 'background:#8fc94a;color:#0c0f0b' : 'background:#eef0ea;color:#0c0f0b') + '">' + label + '</a>';
+  const html = '<div style="font-family:system-ui,sans-serif;font-size:15px;color:#121a14;max-width:600px">' +
+    '<h2 style="margin:0 0 6px">' + esc_(subject) + '</h2>' +
+    '<p style="margin:0 0 14px;color:#5d6459">Text them a price, or call if you need more details.</p>' +
+    '<p style="margin:0 0 10px">' + btn('sms:' + digits, 'Text ' + esc_(b.name.split(' ')[0]), true) + btn('tel:' + digits, 'Call', false) + btn('https://maps.google.com/?q=' + encodeURIComponent(b.address), 'Directions', false) + '</p>' +
+    '<table cellpadding="6" style="border-collapse:collapse;margin:0 0 14px">' +
+    rows.map(r => '<tr><td style="color:#5d6459;vertical-align:top;white-space:nowrap">' + esc_(r[0]) + '</td><td><b>' + esc_(String(r[1])) + '</b></td></tr>').join('') + '</table>' +
+    (imgs.length ? '<p style="margin:0 0 8px;color:#5d6459">Photos they sent</p>' + imgs.join('') : '<p style="color:#5d6459">No photos sent.</p>') +
+    '<p style="color:#8a8f86;font-size:12px;margin-top:16px">Request ' + b.id + ' from your website · sent by PriceWink</p></div>';
+  if (client.ownerEmail) sendMail_({ to: client.ownerEmail, subject: subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: 'PriceWink bookings' });
+  ownerShortAlert_(client, b, '');
+}
+
+function ownerShortAlert_(client, b, inbox) {
+  const short = (b.urgent ? 'EMERGENCY: ' : (b.slotStart ? 'New booking: ' : 'New quote request: ')) + b.service + ', ' + b.slotLabel + '. ' + b.name + ' ' + b.phone + ', ' + b.address;
+  if (textOn_(client, 'alerts') && client.ownerCell) { try { sendSms_(client, client.ownerCell, short + (inbox ? '\nOpen: ' + inbox : ''), 'alert'); } catch (err) { console.error(err); } }
   else if (client.ownerSms) sendMail_({ to: client.ownerSms, subject: '', body: short });
 }
 
@@ -1439,6 +1468,8 @@ function sendMail_(o) {
       const opt = { from: MAIL_FROM, name: o.name || 'PriceWink' };
       if (o.htmlBody) opt.htmlBody = o.htmlBody;
       if (o.replyTo) opt.replyTo = o.replyTo;
+      if (o.inlineImages) opt.inlineImages = o.inlineImages;
+      if (o.attachments) opt.attachments = o.attachments;
       GmailApp.sendEmail(o.to, o.subject || '', body, opt);
       return;
     } catch (err) { console.error('send-as failed, using the Gmail address: ' + err); }
@@ -1462,3 +1493,9 @@ function safeEq_(a, b) { a = String(a); b = String(b); if (a.length !== b.length
 function normEmail_(e) { return String(e == null ? '' : e).trim().toLowerCase(); }
 function rowObj_(H, row) { const o = {}; H.forEach((h, i) => o[h] = row[i]); return o; }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** Run once from the editor: grants Gmail send-as access and clears the cached check. */
+function authorizeMail() {
+  CacheService.getScriptCache().remove('sendas_' + MAIL_FROM);
+  console.log('Aliases: ' + GmailApp.getAliases().join(', ') + ' | can send as ' + MAIL_FROM + ': ' + canSendAs_(MAIL_FROM));
+}
