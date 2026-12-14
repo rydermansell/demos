@@ -347,6 +347,7 @@ footer a.ph{color:#eef0ea;font-weight:700}
 .btn.busy{opacity:.75;pointer-events:none}
 .why{padding:0 20px 14px;margin:-8px 0 0;font-size:var(--f-small);color:var(--mulch);font-weight:600;min-height:1px}
 .why:empty{display:none}
+.trust{display:flex;align-items:flex-start;gap:8px;padding:0 20px 16px;margin:-4px 0 0;font-size:var(--f-small);line-height:1.45;color:var(--muted)}.trust[hidden]{display:none}.trust b{color:var(--ink,inherit);font-weight:600}.trust .i{flex:none;margin-top:2px;color:#3f6a1f}
 .done{text-align:center;padding-top:30px}
 .check{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#e3edd5;display:grid;place-items:center;color:var(--grass)}
 .check path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw 500ms var(--ease-out) 250ms forwards}
@@ -667,7 +668,7 @@ html.motion:not(.seen){--intro:1.55s}
                 <label class="field"><span>Email</span><input id="fEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="next"></label>
                 <label class="field"><span>Note for us</span><textarea id="fNote" rows="2" placeholder="Stairs, gate code, where the junk is…"></textarea></label>
               </div>
-              <label class="hpi" aria-hidden="true">Website<input id="fWeb" tabindex="-1" autocomplete="off"></label>
+              <label class="hp" aria-hidden="true">Website<input id="fWeb" tabindex="-1" autocomplete="off"></label>
             </div>
 
             <div class="step done" data-step="5">
@@ -682,6 +683,7 @@ html.motion:not(.seen){--intro:1.55s}
 
             <div class="nav" id="nav"><button type="button" class="btn ln" id="prev" aria-label="Back"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-chev-l"/></svg></button><button type="button" class="btn go2" id="next">Send my request</button></div>
             <p class="why" id="why"></p>
+            <p class="trust" id="trust" hidden><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg><span><b>Licensed &amp; insured</b> &middot; You&#8217;ll know the price before we load anything</span></p>
           </div>
           <div class="home"></div>
         </div></div>
@@ -783,7 +785,7 @@ html.motion:not(.seen){--intro:1.55s}
   /* ---------- navigation ---------- */
   function valid(){ if(step===1) return !!S.svc; if(step===2) return !!S.size; if(step===3) return !!S.when;
     if(step===4) return $('#fName').value.trim().length>1&&$('#fPhone').value.replace(/\D/g,'').length===10&&$('#fAddr').value.trim().length>4; return true; }
-  function nav(){ const nx=$('#next'); nx.hidden=step!==4; nx.disabled=!valid(); nx.textContent='Send my request';
+  function nav(){ const nx=$('#next'); nx.hidden=step!==4; nx.disabled=!valid(); nx.textContent='Send my request'; $('#trust').hidden=step!==4;
     $('#why').textContent=step===4&&!valid()&&($('#fName').value||$('#fPhone').value)?'Add your name, a 10-digit phone and your address.':''; }
   function go(n){ const qt=$('#qt'); qt.classList.toggle('back',n<step); step=n;
     $$('.step').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));
