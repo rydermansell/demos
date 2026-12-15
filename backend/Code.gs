@@ -1235,6 +1235,7 @@ function overlaps_(s, client, busy) {
  *   incomplete  a customer who ticked "text me about my quote" and stopped before booking gets the follow-up message once, 30+ min later
  *   review      a customer who ticked the box gets the review request 2 hours after the owner marks the job Done
  * Customers' replies to the Twilio number are forwarded to the owner. Twilio handles STOP / HELP itself.
+ * "Reply STOP to opt out" is only added to the first text each customer gets from a business (see sendSms_).
  * Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern.
  */
 const TWILIO_HOOKS = ['voice', 'voice_done', 'recording', 'sms_in'];
@@ -1265,6 +1266,10 @@ function sendSms_(client, to, body, kind) {
   const log = (status, detail) => { try { tab_('Texts', TEXT_COLS).appendRow([new Date(), client.id, last4_(dest || to), kind, status, cell_(clean_(detail, 200))]); } catch (err) {} };
   if (!cfg || !from) { log('skipped', 'texting is off'); return { ok: false, error: 'off' }; }
   if (!dest) { log('skipped', 'not a US mobile number'); return { ok: false, error: 'bad_number' }; }
+  // "Reply STOP to opt out" goes only in the first text each customer gets from this business; later texts leave it off.
+  const STOP_RE = /\s*\(?\s*Reply STOP to opt out\.?\s*\)?/i, props = PropertiesService.getScriptProperties(), seenKey = 'stopsent_' + client.id + '_' + dest;
+  const hasStop = STOP_RE.test(String(body)), seen = hasStop && !!props.getProperty(seenKey);
+  if (seen) body = String(body).replace(STOP_RE, '').trim();
   const text = (cfg.testTo ? '[TEST for ' + prettyPhone_(dest) + '] ' : '') + String(body).slice(0, 640);
   const res = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + cfg.sid + '/Messages.json', {
     method: 'post', muteHttpExceptions: true, payload: { To: cfg.testTo || dest, From: from, Body: text },
@@ -1272,6 +1277,7 @@ function sendSms_(client, to, body, kind) {
   });
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (err) {}
   if (res.getResponseCode() >= 300) { log('failed', (j.code ? j.code + ': ' : '') + (j.message || res.getResponseCode())); return { ok: false, error: j.code === 21610 ? 'opted_out' : 'twilio', code: j.code }; }
+  if (hasStop && !seen) { try { props.setProperty(seenKey, new Date().toISOString()); } catch (err) {} }
   log('sent', j.sid || ''); return { ok: true, sid: j.sid };
 }
 
