@@ -814,7 +814,7 @@ html.motion:not(.seen){--intro:1.55s}
     const data={action:'book',client:CLIENT_ID,job:NAMES[S.svc],slotStart:null,when:whenLabel(),urgent:S.when==='asap',
       name:$('#fName').value.trim(),phone:$('#fPhone').value.trim(),email:$('#fEmail').value.trim(),address:$('#fAddr').value.trim(),
       notes:(note+(pc?(note?' · ':'')+pc+' photo'+(pc>1?'s':'')+' attached':'')).trim(),website:$('#fWeb').value,
-      details:'Quote request: '+sizeLabel()+' · '+whenLabel(),photos:pics,source:(function(){try{return sessionStorage.getItem('hjr_src')||'Website'}catch(e){return 'Website'}})()};
+      details:'Quote request: '+sizeLabel()+' · '+whenLabel(),smsOk:true,photos:pics,source:(function(){try{return sessionStorage.getItem('hjr_src')||'Website'}catch(e){return 'Website'}})()};
     let res;
     try{ if(BOOKING_ENDPOINT){ const r=await fetch(BOOKING_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}); res=await r.json(); }
       else { await new Promise(r=>setTimeout(r,600)); res={ok:true,id:'DEMO-'+Date.now().toString(36).toUpperCase()};
