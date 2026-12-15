@@ -11,7 +11,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"RoofingContractor","name":"Kyle's Contracting and Handyman Services","description":"Roof tarping and storm damage relief, roof repair and replacement, siding, windows, decks, porches, fencing, painting, repairs and home improvements. Free estimates.","telephone":"+1-472-259-8225","email":"Kylechoi37@gmail.com","image":"https://getpricewink.com/demos/kyles-contracting/img/logo.png","hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Roof tarping and storm damage relief"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Roof repair and replacement"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Siding and windows"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Decks, porches and fencing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Painting"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Repairs, maintenance and home improvements"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/kyles-contracting/#quote"}}
 </script>
-<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('kcIntro1'))d.classList.add('seen');else sessionStorage.setItem('kcIntro1','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('kcIntro2'))d.classList.add('seen');else sessionStorage.setItem('kcIntro2','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
+<link rel="preload" as="image" href="img/op-roof.webp"><link rel="preload" as="image" href="img/op-kyles.webp"><link rel="preload" as="image" href="img/op-contracting.webp"><link rel="preload" as="image" href="img/op-tagline.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -56,7 +57,7 @@ section.s{padding:clamp(64px,10vw,120px) 0}
 
 /* ---------- header ---------- */
 html{--intro:0s}
-html.motion:not(.seen){--intro:2.05s}
+html.motion:not(.seen){--intro:1.95s}
 header.top{position:fixed;inset:0 0 auto 0;z-index:30;color:var(--paper);transition:background-color 350ms var(--ease-out),box-shadow 350ms var(--ease-out)}
 header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .pv{display:flex;justify-content:center;align-items:center;gap:6px 12px;white-space:nowrap;background:#e3eceb;color:#0b2427;text-align:center;font-size:var(--f-small);font-weight:600;padding:6px 14px;line-height:1.3}
@@ -77,18 +78,21 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 @media(hover:hover) and (pointer:fine){.callbtn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}}
 .cl-s{display:none}@media(max-width:460px){.cl-l{display:none}.cl-s{display:inline}}
 
-/* ---------- opener: the roof from Kyle's logo draws, the lockup rises, the panel lifts ---------- */
+/* ---------- opener: Kyle's real logo builds piece by piece, then the panel lifts like a tarp coming off ----------
+   timeline: roof sets down 0-700ms (lead) · KYLE'S stamps in 330-850 · CONTRACTING wipes across 620-1220 · tagline rises 960-1460 · panel lifts 1700-2420 */
 .opener{display:none}
-.motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:#050d0f;animation:kcLift 720ms var(--ease-in-out) 1.55s forwards}
-.opener .mk{position:relative;width:min(74vw,440px);aspect-ratio:1137/836}
-.opener .mk img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:translateY(8px);filter:blur(5px);animation:kcLogo 620ms var(--ease-out) 820ms forwards}
-.opener .roof{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:kcFade 300ms var(--ease-out) 1.2s forwards}
-.opener .roof path{stroke-dasharray:1;stroke-dashoffset:1;animation:kcDraw 1000ms var(--ease-in-out) 60ms forwards}
-.opener .roof .red{animation-delay:260ms}
-.opener .roof .win{animation-delay:520ms;animation-duration:600ms}
-@keyframes kcDraw{to{stroke-dashoffset:0}}
-@keyframes kcLogo{to{opacity:1;transform:none;filter:none}}
-@keyframes kcFade{to{opacity:0}}
+.motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:#050d0f;animation:kcLift 720ms var(--ease-in-out) 1.7s forwards}
+.opener .mk{position:relative;width:min(76vw,440px);aspect-ratio:800/588;animation:kcSettle 1.7s var(--ease-out) both}
+.opener img{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:transform,opacity}
+.opener .o-roof{transform:translateY(-22%);animation:kcRoof 700ms cubic-bezier(.2,.9,.25,1) 40ms forwards}
+.opener .o-kyles{transform:scale(1.12);filter:blur(6px);animation:kcStamp 520ms var(--ease-out) 330ms forwards}
+.opener .o-contracting{opacity:1;clip-path:inset(0 100% 0 0);animation:kcWipe 600ms var(--ease-in-out) 620ms forwards}
+.opener .o-tagline{transform:translateY(8px);animation:kcUp 500ms var(--ease-out) 960ms forwards}
+@keyframes kcRoof{60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes kcStamp{to{opacity:1;transform:none;filter:none}}
+@keyframes kcWipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes kcUp{to{opacity:1;transform:none}}
+@keyframes kcSettle{from{transform:scale(.97)}to{transform:none}}
 @keyframes kcLift{to{transform:translateY(-100%);visibility:hidden}}
 
 /* ---------- hero ---------- */
@@ -124,7 +128,7 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .js .hero .fade{opacity:0;transform:translateY(10px);animation:kcFadeUp 700ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,500ms))}
 @keyframes kcFadeUp{to{opacity:1;transform:none}}
 .qs{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:var(--r-btn);background:linear-gradient(90deg,var(--cta),var(--cta)) no-repeat 0 0/0% 100%,rgb(255 255 255 / .04);color:var(--paper);text-decoration:none;font-weight:600;font-size:var(--f-body);border:1px solid rgb(159 220 220 / .3);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform var(--fast) var(--ease-out),background-size 260ms var(--ease-out),border-color 200ms var(--ease-out)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:var(--r-btn);background:linear-gradient(90deg,var(--cta),var(--cta)) no-repeat 0 0/0% 100%,rgb(255 255 255 / .04);color:var(--paper);text-decoration:none;font-weight:600;font-size:var(--f-body);border:1px solid rgb(159 220 220 / .3);cursor:pointer;transition:transform var(--fast) var(--ease-out),background-size 260ms var(--ease-out),border-color 200ms var(--ease-out)}
 .chip::after{content:"→";color:var(--tq);transition:transform 220ms var(--ease-out),color 200ms}
 .chip.urg{border-color:rgb(240 83 63 / .55)}.chip.urg::after{color:var(--red-l)}
 .chip:active{transform:scale(.96)}
@@ -148,7 +152,7 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .js .reveal.in{opacity:1;transform:none}
 
 /* ---------- services rail (drag to browse) ---------- */
-.svhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.svhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.svhead h2{margin-bottom:var(--gap-2)}
 .rnav{display:none;gap:8px;margin-bottom:var(--gap-2)}
 @media(min-width:960px) and (hover:hover){.rnav{display:flex}}
 .rnav button{width:48px;height:48px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;transition:transform var(--fast) var(--ease-out),border-color 200ms var(--ease-out)}
@@ -170,7 +174,6 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .card .go .ic{width:18px;height:18px;color:var(--cta);transition:transform 260ms var(--ease-out)}
 .card.urg h3 em{font-style:normal;color:var(--cta)}
 @media(hover:hover) and (pointer:fine){.card:hover .ph img{transform:scale(1.04)}.card:hover .go .ic{transform:translateX(4px)}}
-.also{margin:4px 0 0;color:var(--muted);font-size:var(--f-small)}
 
 /* ---------- tarp band ---------- */
 .tarpb{background:var(--deep);color:var(--paper);position:relative;overflow:hidden}
@@ -244,7 +247,7 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .qt.back .step.active{animation-name:stepBack}
 @keyframes stepIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes stepBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-.step h3{font-size:var(--f-head);text-transform:uppercase;line-height:1;font-weight:800;margin:0 0 6px}
+.step[data-step="1"] h3{margin-bottom:var(--gap-1)!important}.step h3{font-size:var(--f-head);text-transform:uppercase;line-height:1;font-weight:800;margin:0 0 6px}
 .help{color:var(--muted);margin:0 0 var(--gap-1)}
 .pane{display:none}.pane.active{display:block}
 .opts{display:grid;gap:9px}
@@ -413,16 +416,13 @@ footer a{color:#d6e3e3;text-decoration:none}
 </svg>
 
 <div class="opener" aria-hidden="true">
-  <div class="mk">
-    <svg class="roof" viewBox="0 0 1137 836" fill="none" stroke-linecap="square" stroke-linejoin="miter"><path pathLength="1" d="M262 212L566 8l185 121V66h90v116l39 28" stroke="#68dede" stroke-width="26"/><path class="red" pathLength="1" d="M356 219L566 63l247 156" stroke="#e5362c" stroke-width="20"/><path class="win" pathLength="1" d="M530 138h76v76h-76zM568 138v76M530 176h76" stroke="#68dede" stroke-width="9"/></svg>
-    <img src="img/logo.png" alt="" width="800" height="588">
-  </div>
+  <div class="mk"><img class="o-roof" src="img/op-roof.webp" alt=""><img class="o-kyles" src="img/op-kyles.webp" alt=""><img class="o-contracting" src="img/op-contracting.webp" alt=""><img class="o-tagline" src="img/op-tagline.webp" alt=""></div>
 </div>
 
 <header class="top" id="hdr">
   <div class="pv"><span><span class="pv-l">Kyle's Contracting preview by PriceWink. Photos are samples</span><span class="pv-s">Preview by PriceWink</span></span><a class="ib" href="../inbox/?c=kyles&amp;demo" target="_blank" rel="noopener">See your inbox <svg class="ic"><use href="#i-arrow"/></svg></a></div>
   <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="Kyle's Contracting and Handyman Services, home"><img src="img/logo-sm.png" alt="Kyle's Contracting and Handyman Services" width="400" height="294"></a>
+    <a class="brand" href="#top" aria-label="Kyle's Contracting and Handyman Services, home"><img src="img/logo-sm.webp" alt="Kyle's Contracting and Handyman Services" width="400" height="294"></a>
     <div class="right"><nav class="mnav" aria-label="Main"><a href="#services">Services</a><a href="#tarping">Storm damage</a><a href="#how">How it works</a><a href="#quote">Free estimate</a></nav>
     <a class="callbtn" href="tel:+14722598225"><svg class="ic"><use href="#i-phone"/></svg><span class="cl-l">(472) 259-8225</span><span class="cl-s">Call</span></a></div>
   </div>
@@ -443,7 +443,7 @@ footer a{color:#d6e3e3;text-decoration:none}
   <div class="wrap" id="hwrap">
     <div>
       <h1><span class="vh">Kyle's Contracting and Handyman Services, roof tarping, storm damage repair and roofing: </span><span class="ln"><span style="--d:120ms">Roof leak?</span></span><span class="ln"><span style="--d:210ms" class="sg">Tarp it now.</span></span><span class="ln"><span style="--d:300ms">Fix it <em>right.</em></span></span></h1>
-      <p class="lede fade" style="--d:560ms">Roofing, storm damage, siding, windows, decks and more from Kyle's crew. Free estimates. Book a time in about a minute.</p>
+      <p class="lede fade" style="--d:560ms">Roofs, storm repairs and the rest of the house. Book a free estimate in about a minute.</p>
       <div class="qs fade" style="--d:660ms" id="quick">
         <a class="chip urg" href="#quote" data-svc="storm">Leak or storm damage</a>
         <a class="chip" href="#quote" data-svc="roof">Roof repair</a>
@@ -457,14 +457,13 @@ footer a{color:#d6e3e3;text-decoration:none}
 
 <div class="proofb">
   <div class="wrap">
-    <p class="proof reveal"><b>Free estimates</b> <i>·</i> Honest, reliable and affordable <i>·</i> Call or text <a href="tel:+14722598225">(472) 259-8225</a></p>
+    <p class="proof reveal"><b>Free estimates</b> <i>·</i> Storm damage and tarping <i>·</i> Call or text <a href="tel:+14722598225">(472) 259-8225</a></p>
   </div>
 </div>
 
 <section class="s" id="services" style="padding-bottom:clamp(40px,6vw,72px)">
   <div class="wrap svhead">
-    <div><h2 class="reveal">Roofs, siding <span class="sg">and more</span></h2>
-    <p class="intro reveal">Drag through the services. Tap one to book a free estimate.</p></div>
+    <h2 class="reveal">Roofs, siding and more</h2>
     <div class="rnav reveal deco"><button type="button" id="rPrev" aria-label="Previous services"><svg class="ic"><use href="#i-left"/></svg></button><button type="button" id="rNext" aria-label="More services"><svg class="ic"><use href="#i-right"/></svg></button></div>
   </div>
   <div class="rail reveal deco" id="rail">
@@ -481,7 +480,7 @@ footer a{color:#d6e3e3;text-decoration:none}
   <div class="wrap tgrid">
     <div>
       <h2 class="reveal">Leaking? <span class="rd">Tarp it first.</span></h2>
-      <p class="intro reveal">When a storm tears up shingles, Kyle gets a tarp on to keep the rain out until the repair is made. Mark it urgent and he’ll call you back.</p>
+      <p class="intro reveal">When a storm tears off shingles, a tarp keeps the rain out until the repair is made. Mark your request urgent so Kyle sees it first.</p>
       <ul class="tlist" data-group>
         <li class="reveal"><svg class="ic"><use href="#i-tarp"/></svg>Tarped tight with battens so it holds in the wind</li>
         <li class="reveal"><svg class="ic"><use href="#i-camera"/></svg>Send a photo of the damage when you book</li>
@@ -499,7 +498,7 @@ footer a{color:#d6e3e3;text-decoration:none}
       <h2 class="reveal">Book a free estimate</h2>
       <p class="intro reveal">Tell Kyle what’s going on, add a photo if you have one, and pick a time for him to come take a look.</p>
       <ul class="perks reveal deco">
-        <li><svg class="ic"><use href="#i-check"/></svg>No charge for Kyle to come look</li>
+        <li><svg class="ic"><use href="#i-camera"/></svg>Send photos of the damage</li>
         <li><svg class="ic"><use href="#i-cal"/></svg>Pick a real open time on his calendar</li>
         <li><svg class="ic"><use href="#i-text"/></svg>Kyle gets a text the second you book</li>
       </ul>
@@ -514,7 +513,6 @@ footer a{color:#d6e3e3;text-decoration:none}
 
             <div class="step" data-step="1">
               <h3>What do you need?</h3>
-              <p class="help">Every estimate is free.</p>
               <div class="opts" id="svcPick">
                 <button type="button" class="opt hot" data-v="storm" aria-pressed="false"><svg class="ic"><use href="#i-storm"/></svg><span><b>Leak or storm damage</b><small>Roof tarping, missing shingles</small></span><span class="fr">urgent</span></button>
                 <button type="button" class="opt" data-v="roof" aria-pressed="false"><svg class="ic"><use href="#i-roof"/></svg><span><b>Roofing</b><small>Repairs or a new roof</small></span></button>
@@ -540,7 +538,7 @@ footer a{color:#d6e3e3;text-decoration:none}
             </div>
 
             <div class="step" data-step="3">
-              <div class="price" id="pbox"><div class="k">Your estimate</div><div class="amt" id="amt">Free</div><p id="pNote">No charge for Kyle to come look. You get a price before any work starts.</p></div>
+              <div class="price" id="pbox"><div class="k">Your estimate</div><div class="amt" id="amt">Free</div><p id="pNote">You get a price before any work starts.</p></div>
               <div class="lbl">Pick a time for Kyle to come out</div>
               <div class="days" id="days" role="tablist" aria-label="Day"></div>
               <div class="times" id="times"></div>
@@ -580,7 +578,7 @@ footer a{color:#d6e3e3;text-decoration:none}
           </div>
           <div class="homebar"></div>
         </div></div>
-        <div class="qn" id="qn" aria-live="polite"><p class="lb">Preview of what Kyle gets</p><div class="nc"><span class="ap"><img src="img/logo-sm.png" alt=""></span><span class="tx"><div><span>PriceWink · Kyle’s Contracting</span><span>now</span></div><b id="qnT">New estimate</b><span id="qnS"></span></span></div></div>
+        <div class="qn" id="qn" aria-live="polite"><p class="lb">Preview of what Kyle gets</p><div class="nc"><span class="ap"><img src="img/logo-sm.webp" alt=""></span><span class="tx"><div><span>PriceWink · Kyle’s Contracting</span><span>now</span></div><b id="qnT">New estimate</b><span id="qnS"></span></span></div></div>
       </div>
     </div>
   </div>
@@ -589,7 +587,7 @@ footer a{color:#d6e3e3;text-decoration:none}
 <section class="s" id="how">
   <div class="wrap">
     <h2 class="reveal">How it works</h2>
-    <p class="intro reveal">No phone tag. No waiting around for a callback to get on the schedule.</p>
+    <p class="intro reveal">Booking takes about a minute, any time of day.</p>
     <div class="how" data-group>
       <figure class="reveal"><div class="hp2"><img loading="lazy" src="https://images.unsplash.com/photo-1488226941561-6d7a806ae42a?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="House under a cloudy evening sky" width="700" height="467"></div><b><span>1</span>Tell us</b><p>Pick the job, answer one question and add a photo if you have one.</p></figure>
       <figure class="reveal"><div class="hp2"><img loading="lazy" src="https://images.unsplash.com/photo-1643509867448-57001e0c333d?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Contractor drilling into a board" width="700" height="467"></div><b><span>2</span>Pick a time</b><p>Choose an open time that works for you. Kyle gets a text the second you book.</p></figure>
@@ -602,7 +600,7 @@ footer a{color:#d6e3e3;text-decoration:none}
   <div class="wrap">
     <div>
       <h2 class="reveal">Rather talk? <span class="sg">Call or text Kyle.</span></h2>
-      <p class="reveal">Questions about a job, or not sure what you need? Send a text with a photo and Kyle will get back to you.</p>
+      <p class="reveal">Not sure what you need? Text Kyle a photo of it.</p>
     </div>
     <div class="ctas reveal"><a class="btn go2" href="#quote" id="bandQ">Free estimate <svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn ink" href="tel:+14722598225"><svg class="ic"><use href="#i-phone"/></svg>Call</a><a class="btn ink" href="sms:+14722598225"><svg class="ic"><use href="#i-text"/></svg>Text</a></div>
   </div>
@@ -612,7 +610,7 @@ footer a{color:#d6e3e3;text-decoration:none}
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div class="fbrand"><img src="img/logo-sm.png" alt="Kyle's Contracting and Handyman Services" width="400" height="294" loading="lazy"><p>Roofing, storm damage relief and home improvements. Honest, reliable and affordable, with free estimates.</p></div>
+      <div class="fbrand"><img src="img/logo-sm.webp" alt="Kyle's Contracting and Handyman Services" width="400" height="294" loading="lazy"><p>Roofing, storm damage relief and home improvements. Honest, reliable and affordable.</p></div>
       <div><h4>Call or text</h4><ul><li><a class="fnum" href="tel:+14722598225">(472) 259-8225</a></li><li><a href="mailto:Kylechoi37@gmail.com">Kylechoi37@gmail.com</a></li></ul></div>
       <div><h4>On this page</h4><ul><li><a href="#services">Services</a></li><li><a href="#tarping">Storm damage &amp; tarping</a></li><li><a href="#how">How it works</a></li><li><a href="#quote">Book a free estimate</a></li></ul></div>
     </div>
@@ -737,7 +735,7 @@ footer a{color:#d6e3e3;text-decoration:none}
     const w=$('#why'); w.innerHTML=''; w.append('That didn’t send. Please call '); const a=document.createElement('a'); a.href='tel:+14722598225'; a.textContent='(472) 259-8225'; w.append(a); }
   function finish(res){ const first=$('#fName').value.trim().split(' ')[0], addr=$('#fAddr').value.trim();
     $('#doneT').textContent=(S.slot?'You’re booked, ':'Got it, ')+first+'.';
-    const dl=$('#doneL'); dl.innerHTML=''; if(S.slot){ dl.append('Kyle will come out '); const b=document.createElement('b'); b.textContent=res.slotLabel||S.slot.label; dl.append(b,' for your free estimate. You’ll get a text to confirm.'); } else dl.textContent=S.asap?'Kyle got your urgent request and will call you right away.':'Kyle will text you to set a time.';
+    const dl=$('#doneL'); dl.innerHTML=''; if(S.slot){ dl.append('Kyle will come out '); const b=document.createElement('b'); b.textContent=res.slotLabel||S.slot.label; dl.append(b,' for your free estimate. You’ll get a text to confirm.'); } else dl.textContent=S.asap?'Kyle got your urgent request and will call you soon.':'Kyle will text you to set a time.';
     $('#cal').hidden=!S.slot;
     if(S.slot){ const s0=new Date(S.slot.start), e0=new Date(s0.getTime()+3600e3), z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
       $('#calA').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PriceWink//EN','BEGIN:VEVENT','UID:'+z(s0)+'@pricewink','DTSTAMP:'+z(new Date()),'DTSTART:'+z(s0),'DTEND:'+z(e0),'SUMMARY:Kyle’s Contracting: free estimate','LOCATION:'+addr.replace(/[,;]/g,'\\$&'),'DESCRIPTION:Questions? Call or text (472) 259-8225','END:VEVENT','END:VCALENDAR'].join('\r\n'));
