@@ -11,8 +11,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"RoofingContractor","name":"Kyle's Contracting and Handyman Services","description":"Roof tarping and storm damage relief, roof repair and replacement, siding, windows, decks, porches, fencing, painting, repairs and home improvements. Free estimates.","telephone":"+1-472-259-8225","email":"Kylechoi37@gmail.com","image":"https://getpricewink.com/demos/kyles-contracting/img/logo.png","hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Roof tarping and storm damage relief"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Roof repair and replacement"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Siding and windows"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Decks, porches and fencing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Painting"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Repairs, maintenance and home improvements"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/kyles-contracting/#quote"}}
 </script>
-<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('kcIntro2'))d.classList.add('seen');else sessionStorage.setItem('kcIntro2','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
-<link rel="preload" as="image" href="img/op-roof.webp"><link rel="preload" as="image" href="img/op-kyles.webp"><link rel="preload" as="image" href="img/op-contracting.webp"><link rel="preload" as="image" href="img/op-tagline.webp">
+<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm','ready');return}d.classList.add('motion');try{if(sessionStorage.getItem('kcIntro3'))d.classList.add('seen','ready');else sessionStorage.setItem('kcIntro3','1')}catch(e){d.classList.add('seen','ready')}})(document.documentElement)</script>
+<link rel="preload" as="image" href="img/op-roof.webp"><link rel="preload" as="image" href="img/op-kyles.webp"><link rel="preload" as="image" href="img/op-rest.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -57,7 +57,7 @@ section.s{padding:clamp(64px,10vw,120px) 0}
 
 /* ---------- header ---------- */
 html{--intro:0s}
-html.motion:not(.seen){--intro:1.95s}
+html.motion:not(.seen){--intro:1.7s}
 header.top{position:fixed;inset:0 0 auto 0;z-index:30;color:var(--paper);transition:background-color 350ms var(--ease-out),box-shadow 350ms var(--ease-out)}
 header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .pv{display:flex;justify-content:center;align-items:center;gap:6px 12px;white-space:nowrap;background:#e3eceb;color:#0b2427;text-align:center;font-size:var(--f-small);font-weight:600;padding:6px 14px;line-height:1.3}
@@ -78,22 +78,27 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 @media(hover:hover) and (pointer:fine){.callbtn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}}
 .cl-s{display:none}@media(max-width:460px){.cl-l{display:none}.cl-s{display:inline}}
 
-/* ---------- opener: Kyle's real logo builds piece by piece, then the panel lifts like a tarp coming off ----------
-   timeline: roof sets down 0-700ms (lead) · KYLE'S stamps in 330-850 · CONTRACTING wipes across 620-1220 · tagline rises 960-1460 · panel lifts 1700-2420 */
+/* ---------- opener: Kyle's real logo in three pieces, then the panel lifts ----------
+   Starts only once the pieces are decoded. Transform + opacity only (no blur, no clip-path), overlapping beats:
+   roof sets 0-600ms (lead) · KYLE'S grows in 180-680 · CONTRACTING + tagline wipe 400-1000 · hold · lift 1450-2100 */
 .opener{display:none}
-.motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:#050d0f;animation:kcLift 720ms var(--ease-in-out) 1.7s forwards}
-.opener .mk{position:relative;width:min(76vw,440px);aspect-ratio:800/588;animation:kcSettle 1.7s var(--ease-out) both}
-.opener img{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:transform,opacity}
-.opener .o-roof{transform:translateY(-22%);animation:kcRoof 700ms cubic-bezier(.2,.9,.25,1) 40ms forwards}
-.opener .o-kyles{transform:scale(1.12);filter:blur(6px);animation:kcStamp 520ms var(--ease-out) 330ms forwards}
-.opener .o-contracting{opacity:1;clip-path:inset(0 100% 0 0);animation:kcWipe 600ms var(--ease-in-out) 620ms forwards}
-.opener .o-tagline{transform:translateY(8px);animation:kcUp 500ms var(--ease-out) 960ms forwards}
-@keyframes kcRoof{60%{opacity:1}to{opacity:1;transform:none}}
-@keyframes kcStamp{to{opacity:1;transform:none;filter:none}}
-@keyframes kcWipe{to{clip-path:inset(0 0 0 0)}}
-@keyframes kcUp{to{opacity:1;transform:none}}
-@keyframes kcSettle{from{transform:scale(.97)}to{transform:none}}
-@keyframes kcLift{to{transform:translateY(-100%);visibility:hidden}}
+.motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:#050d0f}
+.opener .mk{position:relative;width:min(76vw,440px);aspect-ratio:800/588}
+.opener img{position:absolute;inset:0;width:100%;height:100%}
+.opener .o-roof{opacity:0;transform:translate3d(0,-10%,0)}
+.opener .o-kyles{opacity:0;transform:scale(.94)}
+.opener .wipe{position:absolute;inset:0;overflow:hidden;transform:translate3d(-100%,0,0)}
+.opener .wipe img{transform:translate3d(100%,0,0)}
+.opener.go{animation:kcLift 650ms var(--ease-in-out) 1.45s forwards}
+.opener.go img,.opener.go .wipe{will-change:transform,opacity}
+.opener.go .o-roof{animation:kcIn 600ms var(--ease-out) forwards}
+.opener.go .o-kyles{animation:kcIn 500ms var(--ease-out) 180ms forwards}
+.opener.go .wipe,.opener.go .wipe img{animation:kcSlide 600ms var(--ease-out) 400ms forwards}
+.opener.go .mk{animation:kcMkOut 650ms var(--ease-in-out) 1.45s forwards}
+@keyframes kcIn{to{opacity:1;transform:none}}
+@keyframes kcSlide{to{transform:none}}
+@keyframes kcMkOut{to{opacity:0;transform:translate3d(0,-6%,0)}}
+@keyframes kcLift{to{transform:translate3d(0,-100%,0);visibility:hidden}}
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;color:var(--paper);overflow:hidden;isolation:isolate;background:var(--deep)}
@@ -114,18 +119,21 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .town{bottom:2%;width:max(104vw,1250px);margin-left:calc(max(104vw,1250px) / -2)}
 .home{bottom:-2px;width:max(100vw,1300px);margin-left:calc(max(100vw,1300px) / -2)}
 @media(max-width:959px){.ridge{display:none}}
-.js .tarp{clip-path:inset(0 0 100% 0);animation:tarpOn 900ms var(--ease-out) calc(var(--intro) + 900ms) forwards}
-@keyframes tarpOn{to{clip-path:inset(0 0 0 0)}}
+.js .tarp{opacity:0;transform:translate3d(0,-14px,0)}
+.ready .tarp{animation:tarpOn 700ms var(--ease-out) calc(var(--intro) + 900ms) forwards}
+@keyframes tarpOn{to{opacity:1;transform:none}}
 .hero .wrap{position:relative;width:100%;padding-top:150px;padding-bottom:150px}
 @media(max-width:700px){.hero .wrap{padding-top:140px;padding-bottom:190px}}
 .hero h1{font-size:var(--f-hero);line-height:.86;letter-spacing:-.005em;font-weight:800;text-transform:uppercase;margin:0 0 28px}
 .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.05em}
 .hero h1 .ln>span{display:block}
-.js .hero h1 .ln>span{transform:translate3d(0,105%,0);filter:blur(6px);animation:kcRise 1050ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,100ms))}
-@keyframes kcRise{to{transform:none;filter:none}}
+.js .hero h1 .ln>span{transform:translate3d(0,105%,0)}
+.ready .hero h1 .ln>span{animation:kcRise 900ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,100ms))}
+@keyframes kcRise{to{transform:none}}
 .hero h1 .sg{color:var(--tq2)}.hero h1 em{font-style:normal;color:var(--red-l)}
 .lede{color:#c6d6d6;max-width:40ch;margin:0 0 var(--gap-2)}
-.js .hero .fade{opacity:0;transform:translateY(10px);animation:kcFadeUp 700ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,500ms))}
+.js .hero .fade{opacity:0;transform:translateY(10px)}
+.ready .hero .fade{animation:kcFadeUp 700ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,500ms))}
 @keyframes kcFadeUp{to{opacity:1;transform:none}}
 .qs{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:var(--r-btn);background:linear-gradient(90deg,var(--cta),var(--cta)) no-repeat 0 0/0% 100%,rgb(255 255 255 / .04);color:var(--paper);text-decoration:none;font-weight:600;font-size:var(--f-body);border:1px solid rgb(159 220 220 / .3);cursor:pointer;transition:transform var(--fast) var(--ease-out),background-size 260ms var(--ease-out),border-color 200ms var(--ease-out)}
@@ -134,7 +142,7 @@ header.top.solid{background:var(--deep);box-shadow:0 1px 0 var(--line-d)}
 .chip:active{transform:scale(.96)}
 @media(hover:hover) and (pointer:fine){.chip:hover{background-size:100% 100%,auto;border-color:var(--cta);transform:translateY(-1px)}.chip:hover::after{color:#fff;transform:translateX(3px)}}
 .cue{display:none}
-@media(min-width:960px){.motion .cue{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;bottom:22px;opacity:0;animation:kcFadeUp 800ms var(--ease-out) calc(var(--intro) + 1.4s) forwards}}
+@media(min-width:960px){.motion.ready .cue{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;right:0;bottom:22px;opacity:0;animation:kcFadeUp 800ms var(--ease-out) calc(var(--intro) + 1.4s) forwards}}
 .cue i{position:relative;width:2px;height:30px;border-radius:2px;background:rgb(239 242 241 / .18);overflow:hidden}
 .cue i::after{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:2px;background:var(--red-l);animation:cueRun 2.2s var(--ease-in-out) calc(var(--intro) + 2s) infinite}
 @keyframes cueRun{0%{transform:translateY(-14px)}70%,100%{transform:translateY(32px)}}
@@ -388,8 +396,8 @@ footer a{color:#d6e3e3;text-decoration:none}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color!important}
-  .js .reveal,.js .hero .fade{transform:none}
-  .js .tarp{clip-path:none}
+  .js .reveal,.js .hero .fade,.js .hero h1 .ln>span{transform:none}
+  .js .tarp{opacity:1;transform:none}
   .film img{transform:none!important}
   html{scroll-behavior:auto}
 }
@@ -416,7 +424,7 @@ footer a{color:#d6e3e3;text-decoration:none}
 </svg>
 
 <div class="opener" aria-hidden="true">
-  <div class="mk"><img class="o-roof" src="img/op-roof.webp" alt=""><img class="o-kyles" src="img/op-kyles.webp" alt=""><img class="o-contracting" src="img/op-contracting.webp" alt=""><img class="o-tagline" src="img/op-tagline.webp" alt=""></div>
+  <div class="mk"><img class="o-roof" src="img/op-roof.webp" alt=""><img class="o-kyles" src="img/op-kyles.webp" alt=""><div class="wipe"><img src="img/op-rest.webp" alt=""></div></div>
 </div>
 
 <header class="top" id="hdr">
@@ -625,6 +633,17 @@ footer a{color:#d6e3e3;text-decoration:none}
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* opener: play only after its pieces are decoded, so the first frames don't stutter; skip it if they're slow */
+  const H=document.documentElement;
+  const introDone=new Promise(done=>{ const op=$('.opener');
+    if(!op||!H.classList.contains('motion')||H.classList.contains('seen')){ H.classList.add('ready'); done(); return; }
+    let started=false;
+    const go=()=>{ if(started) return; started=true; requestAnimationFrame(()=>{ op.classList.add('go'); setTimeout(()=>H.classList.add('ready'),120); setTimeout(done,1500); }); };
+    const skip=()=>{ if(started) return; started=true; H.classList.add('seen','ready'); done(); };
+    Promise.all([...op.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())).then(go);
+    setTimeout(skip,1800);
+    op.addEventListener('animationend',e=>{ if(e.target===op) op.remove(); }); });
+
   const SIZES={
     storm:{q:'Is water getting in?',help:'Pick the closest one.',o:[['leak','Yes, it’s leaking now','Kyle can tarp it to keep the rain out'],['damage','Damage, but no leak yet','Missing shingles, a limb, torn flashing'],['unsure','Not sure','Have Kyle take a look']]},
     roof:{q:'What’s going on with the roof?',help:'A guess is fine.',o:[['repair','Fix a spot','Leak, missing shingles, flashing'],['replace','Replace the roof','Old, worn out or a lot of damage'],['check','Just want it checked','After a storm or before you buy']]},
@@ -778,7 +797,7 @@ footer a{color:#d6e3e3;text-decoration:none}
     const loadRest=()=>imgs.forEach(im=>{ if(im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } });
     const show=k=>{ imgs.forEach((im,j)=>im.classList.toggle('on',j===k)); };
     const tick=()=>{ clearTimeout(tm); if(RM||!vis||document.hidden) return; tm=setTimeout(()=>{ i=(i+1)%imgs.length; if(imgs[i].complete&&imgs[i].naturalWidth) show(i); else i=(i-1+imgs.length)%imgs.length; tick(); },7000); };
-    const start=()=>{ show(0); if(!RM){ addEventListener('load',loadRest); if(document.readyState==='complete') loadRest(); tick(); } };
+    const start=()=>introDone.then(()=>{ show(0); if(!RM){ addEventListener('load',loadRest); if(document.readyState==='complete') loadRest(); tick(); } });
     if(imgs[0].complete) start(); else imgs[0].addEventListener('load',start); imgs[0].addEventListener('error',()=>{ $('#film').hidden=true; });
     if('IntersectionObserver' in window) new IntersectionObserver(([e])=>{ vis=e.isIntersecting; tick(); }).observe($('.hero'));
     document.addEventListener('visibilitychange',tick); }
