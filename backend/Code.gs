@@ -1434,7 +1434,7 @@ function textingSetup() {
   if (!p.getProperty('TWILIO_HOOK_KEY')) p.setProperty('TWILIO_HOOK_KEY', randToken_());
   if (!p.getProperty('TEXTING')) p.setProperty('TEXTING', 'off');
   ensureSheet_(sheet_(), 'Texts', TEXT_COLS);
-  const key = p.getProperty('TWILIO_HOOK_KEY'), base = ScriptApp.getService().getUrl();
+  const key = p.getProperty('TWILIO_HOOK_KEY'), base = p.getProperty('LIVE_URL') || 'https://script.google.com/macros/s/AKfycbww8DaHkg0HBFO2qj8nyTtBNJ5dvN88JHFE4XZw2IWC4CAggCfk7-50oCYd2MLJjKm1rA/exec'; // the live web app (getUrl() gives the editor-only /dev link when run here)
   const rows = sheet_().getSheetByName('Clients').getDataRange().getValues(), H = rows[0], out = [];
   for (let r = 1; r < rows.length; r++) {
     const c = rowObj_(H, rows[r]); if (!isOn_(c.active)) continue;
