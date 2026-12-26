@@ -8,7 +8,7 @@
 <meta property="og:image" content="https://www.hodsdensjunkremoval.com/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0f0b">
-<script>(function(d){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('hjrIntro2'))d.classList.add('seen');else sessionStorage.setItem('hjrIntro2','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');if(Date.now()<Date.parse('2027-02-01T00:00:00-05:00'))d.classList.add('xmas');if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm');return}d.classList.add('motion');try{if(sessionStorage.getItem('hjrIntro2'))d.classList.add('seen');else sessionStorage.setItem('hjrIntro2','1')}catch(e){d.classList.add('seen')}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -87,6 +87,16 @@ header.top.solid{background:var(--ink);box-shadow:0 1px 0 rgb(255 255 255 / .07)
 @media(hover:hover) and (pointer:fine){.links a:hover::after{transform:scaleX(1);transform-origin:left}}
 .callbtn{padding:0 14px;height:42px;font-size:var(--f-small)}
 .cl-s{display:none}@media(max-width:560px){.cl-l{display:none}.cl-s{display:inline}}
+
+/* seasonal strip: Christmas tree pickup. Takes itself down after Jan 31, 2027 */
+.tree{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px max(20px,env(safe-area-inset-right,0px)) 6px max(20px,env(safe-area-inset-left,0px));background:var(--lime);color:var(--lime-ink);font-weight:800;line-height:1.25;text-decoration:none}
+.tree .ar{transition:transform 240ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.tree{transition:background-color var(--base) var(--ease-out)}.tree:hover{background:var(--lime-h)}.tree:hover .ar{transform:translateX(3px)}}
+.tree:focus-visible{outline-color:var(--lime-ink);outline-offset:-4px}
+html.xmas{scroll-padding-top:72px}
+.xmas .hgrid{padding-top:178px}
+@media(min-width:960px){.xmas .hgrid{padding-top:190px}}
+html:not(.xmas) .tree,html:not(.xmas) .opt[data-v=tree]{display:none}
 
 /* ---------- opener: his logo wipes up, then the curtain lifts ---------- */
 .opener{display:none}
@@ -552,10 +562,11 @@ html.motion:not(.seen){--intro:1.55s}
 <symbol id="i-hammer" viewBox="0 0 24 24"><path d="M13.8 4.2l6 6-2.6 2.6-6-6z"/><path d="M12.4 8.2l-8 8a1.6 1.6 0 0 0 2.3 2.3l8-8"/><path d="M16.8 5.6l1.6-1.6"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.2h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-<symbol id="i-boards" viewBox="0 0 24 24"><path d="M3.5 8.5l15-3.5 2 3-15 3.5z"/><path d="M3.5 14.5l15-3.5 2 3-15 3.5z"/><path d="M7 11.2l.6 2.4M13 9.8l.6 2.4"/></symbol><symbol id="i-piano" viewBox="0 0 24 24"><path d="M4.5 20V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14"/><path d="M4.5 12h15M9 12v4M12 12v4M15 12v4M3 20h18"/></symbol></defs></svg>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3l4.5 6H14l4 5h-2.5l3.5 4.5H5L8.500 14H6l4-5H7.500z"/><path d="M12 18.500V21.500"/></symbol><symbol id="i-boards" viewBox="0 0 24 24"><path d="M3.5 8.5l15-3.5 2 3-15 3.5z"/><path d="M3.5 14.5l15-3.5 2 3-15 3.5z"/><path d="M7 11.2l.6 2.4M13 9.8l.6 2.4"/></symbol><symbol id="i-piano" viewBox="0 0 24 24"><path d="M4.5 20V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14"/><path d="M4.5 12h15M9 12v4M12 12v4M15 12v4M3 20h18"/></symbol></defs></svg>
 <div class="opener" aria-hidden="true"><img src="/img/logo.webp" alt="" width="900" height="603"><i></i></div>
 
 <header class="top" id="hdr">
+  <a class="tree" href="#quote" id="treeGo"><span>Christmas tree pickup, $30 a tree</span><svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="Hodsden's Junk Removal, home"><img src="/img/wordmark-v3.webp" alt="Hodsden&#8217;s Junk Removal" width="640" height="164"></a>
     <div class="menu"><nav class="links" aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#quote">Get a quote</a></nav>
@@ -613,6 +624,7 @@ html.motion:not(.seen){--intro:1.55s}
               <h3>What needs to go?</h3>
               <p class="help">Pick the closest match.</p>
               <div class="opts" id="svcPick">
+                <button type="button" class="opt" data-v="tree" aria-pressed="false"><span class="ic"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-tree"/></svg></span><span><b>Christmas tree pickup</b><small>$30 a tree</small></span></button>
                 <button type="button" class="opt" data-v="junk" aria-pressed="false"><span class="ic"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-sofa"/></svg></span><span><b>Junk removal</b><small>Furniture, appliances, bags</small></span></button>
                 <button type="button" class="opt" data-v="cleanout" aria-pressed="false"><span class="ic"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-garage"/></svg></span><span><b>Cleanout</b><small>Room, garage, porch, move-out</small></span></button>
                 <button type="button" class="opt" data-v="debris" aria-pressed="false"><span class="ic"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-boards"/></svg></span><span><b>Yard or construction debris</b><small>Decking, lumber, tile, brush</small></span></button>
@@ -749,13 +761,14 @@ html.motion:not(.seen){--intro:1.55s}
      and when, adds photos, and Allen texts back a quote.
      ===================================================================== */
   const SIZES={
+    tree:{q:'How many trees?',help:'$30 a tree.',o:[['one','1 tree','$30'],['two','2 trees','$60'],['more','3 or more','$30 each. Tell us how many in a note.']]},
     junk:{q:'How much is there?',help:'A guess is fine.',o:[['few','A few items','A couch, a mattress, an appliance'],['pickup','About a pickup load',''],['half','Half a trailer','A room or a big pile'],['full','A full trailer or more','A garage’s worth']]},
     cleanout:{q:'What are we clearing?',help:'Everything goes: boxes, bags, old furniture.',o:[['room','One room or a porch',''],['garage','A garage, shed or basement',''],['multi','Several rooms',''],['house','A whole house','Move-out or estate']]},
     debris:{q:'How big is the pile?',help:'A guess is fine.',o:[['small','A small pile','Fits in a pickup bed'],['half','Half a trailer',''],['full','A full trailer or more','Deck tear-out, big jobs']]},
     heavy:{q:'What’s the heavy item?',help:'We bring the help to move it.',o:[['piano','A piano',''],['tub','A hot tub',''],['safe','A safe',''],['other','Something else','Tell us in a note']]}
   };
   const WHEN=[['asap','As soon as possible',''],['week','This week',''],['next','Next week',''],['flex','I’m flexible','']];
-  const NAMES={junk:'Junk removal',cleanout:'Cleanout',debris:'Debris haul-off',heavy:'Heavy item'};
+  const NAMES={tree:'Christmas tree pickup',junk:'Junk removal',cleanout:'Cleanout',debris:'Debris haul-off',heavy:'Heavy item'};
   const BOOKING_ENDPOINT='https://script.google.com/macros/s/AKfycbww8DaHkg0HBFO2qj8nyTtBNJ5dvN88JHFE4XZw2IWC4CAggCfk7-50oCYd2MLJjKm1rA/exec';
   const CLIENT_ID='hodsden';
 
@@ -792,12 +805,13 @@ html.motion:not(.seen){--intro:1.55s}
     $('#why').textContent=step===4&&!valid()&&($('#fName').value||$('#fPhone').value)?'Add your name, a 10-digit phone and your address.':''; }
   function go(n){ const qt=$('#qt'); qt.classList.toggle('back',n<step); step=n;
     $$('.step').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));
-    if(n===2) buildSize(); if(n===3) buildWhen(); if(n===4) recap();
+    if(n===2) buildSize(); if(n===3) buildWhen(); if(n===4){ recap(); $('#photT').dataset.def=S.svc==='tree'?'Add a photo (optional)':'Add photos so we can price it'; if(!photoCount()) $('#photT').textContent=$('#photT').dataset.def; }
     $('#qlab').textContent=n===5?'All set':'Step '+n+' of 4'; $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<n)); $('#dots').hidden=n===5;
     $('#nav').style.display=(n===1||n===5)?'none':'flex'; $('#prev').hidden=n===1; nav();
     if(innerWidth>=960) qt.scrollTo({top:0,behavior:RM?'auto':'smooth'});
     if(!booted){ booted=true; return; }
     if(innerWidth<960){ const t=qt.getBoundingClientRect().top; if(t<0||t>innerHeight*.5) qt.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); } }
+  $('#treeGo').addEventListener('click',()=>{ if(step===5) $('#again').click(); if(S.svc!=='tree') S.size=null; S.svc='tree'; $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='tree'))); const b=booted; booted=false; go(2); booted=b; });
   $('#next').addEventListener('click',()=>{ if(!valid()||sending) return; if(step===4) submit(); else go(step+1); });
   $('#prev').addEventListener('click',()=>go(Math.max(1,step-1)));
   $('#again').addEventListener('click',()=>{ S.svc=null; S.size=null; S.when=null; $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed','false')); go(1); });
@@ -825,8 +839,8 @@ html.motion:not(.seen){--intro:1.55s}
     const w=$('#why'); w.innerHTML=''; w.append('That didn’t send. Please call or text '); const a=document.createElement('a'); a.href='tel:+18653845247'; a.textContent='(865) 384-5247'; w.append(a); }
   function finish(){ const first=$('#fName').value.trim().split(' ')[0], addr=$('#fAddr').value.trim(), pc=photoCount();
     $('#doneT').textContent='Request sent, '+first+'.';
-    $('#doneL').textContent='We’ll look it over and text you a quote.';
-    const rows=[['Job',NAMES[S.svc]],['How much',sizeLabel()],['When',whenLabel()],['Address',addr]]; if(pc) rows.push(['Photos',pc+' added']); if($('#fNote').value.trim()) rows.push(['Note',$('#fNote').value.trim()]);
+    $('#doneL').textContent='We’ll look it over and text you '+(S.svc==='tree'?'to set up your pickup.':'a quote.');
+    const rows=[['Job',NAMES[S.svc]],[S.svc==='tree'?'Trees':'How much',sizeLabel()],['When',whenLabel()],['Address',addr]]; if(pc) rows.push(['Photos',pc+' added']); if($('#fNote').value.trim()) rows.push(['Note',$('#fNote').value.trim()]);
     const sum=$('#sum'); sum.innerHTML=''; rows.forEach(([k,v])=>{ const d=document.createElement('div'), a=document.createElement('span'), b=document.createElement('b'); a.textContent=k; b.textContent=v; d.append(a,b); sum.appendChild(d); });
     $('#pvTag').hidden=!!BOOKING_ENDPOINT; $('#inboxL').hidden=!!BOOKING_ENDPOINT;
     const q=$('#qn'); $('#qnT').textContent='New quote request: '+NAMES[S.svc]; $('#qnS').textContent=sizeLabel()+' · '+whenLabel()+(pc?' · '+pc+' photo'+(pc>1?'s':''):'')+' · '+first;
