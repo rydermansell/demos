@@ -88,16 +88,6 @@ header.top.solid{background:var(--ink);box-shadow:0 1px 0 rgb(255 255 255 / .07)
 .callbtn{padding:0 14px;height:42px;font-size:var(--f-small)}
 .cl-s{display:none}@media(max-width:560px){.cl-l{display:none}.cl-s{display:inline}}
 
-/* seasonal strip: Christmas tree pickup. Takes itself down after Jan 31, 2027 */
-.tree{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px max(20px,env(safe-area-inset-right,0px)) 6px max(20px,env(safe-area-inset-left,0px));background:var(--lime);color:var(--lime-ink);font-weight:800;line-height:1.25;text-decoration:none}
-.tree .ar{transition:transform 240ms var(--ease-out)}
-@media(hover:hover) and (pointer:fine){.tree{transition:background-color var(--base) var(--ease-out)}.tree:hover{background:var(--lime-h)}.tree:hover .ar{transform:translateX(3px)}}
-.tree:focus-visible{outline-color:var(--lime-ink);outline-offset:-4px}
-html.xmas{scroll-padding-top:72px}
-.xmas .hgrid{padding-top:178px}
-@media(min-width:960px){.xmas .hgrid{padding-top:190px}}
-html:not(.xmas) .tree,html:not(.xmas) .opt[data-v=tree]{display:none}
-
 /* ---------- opener: his logo wipes up, then the curtain lifts ---------- */
 .opener{display:none}
 .motion:not(.seen) .opener{display:grid;place-items:center;position:fixed;inset:0;z-index:100;pointer-events:none;background:var(--ink);animation:hjLift 720ms var(--ease-in-out) 1.7s forwards}
@@ -131,6 +121,17 @@ html{--intro:0s}html.motion:not(.seen){--intro:1.9s}
 .hproof{flex-wrap:wrap;gap:8px 22px}.hproof .hpi{display:inline-flex;align-items:center;gap:10px}
 .js .hero .fade{opacity:0;transform:translateY(10px);animation:hjFade 700ms var(--ease-out) forwards;animation-delay:calc(var(--intro) + var(--d,500ms))}
 @keyframes hjFade{to{opacity:1;transform:none}}
+/* Christmas tree pickup: one quiet row under the hero buttons. Takes itself down after Jan 31, 2027 */
+.tree{display:flex;align-items:center;gap:12px;max-width:460px;min-height:56px;margin-top:12px;padding:0 16px;border-radius:var(--r-btn);background:var(--char2);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12);color:#eef0ea;font-weight:700;line-height:1.25;text-decoration:none;transition:transform var(--fast) var(--ease-out),background-color var(--base) var(--ease-out)}
+.tree .i{color:var(--lime)}
+.tree b{margin-left:auto;font-weight:800;white-space:nowrap}
+.tree .ar{color:#eef0ea;transition:transform 240ms var(--ease-out)}
+.tree:active{transform:scale(.985)}
+@media(hover:hover) and (pointer:fine){.tree:hover{background:var(--char3)}.tree:hover .ar{transform:translateX(3px)}}
+@media(max-width:380px){.tree{gap:9px;padding:0 12px}}
+#quote{scroll-margin-top:24px}
+@media(min-width:960px){.xmas .hgrid{padding-top:112px;padding-bottom:64px}}
+html:not(.xmas) .tree,html:not(.xmas) .opt[data-v=tree]{display:none}
 /* the badge frame: lime outline peeks out behind the photo, like the border on his logo */
 .badge{position:relative;margin:0;aspect-ratio:1/1.02;max-width:520px;width:100%;justify-self:center}
 .badge::before{content:"";position:absolute;inset:-6px;clip-path:var(--badge);background:var(--lime)}
@@ -566,7 +567,6 @@ html.motion:not(.seen){--intro:1.55s}
 <div class="opener" aria-hidden="true"><img src="/img/logo.webp" alt="" width="900" height="603"><i></i></div>
 
 <header class="top" id="hdr">
-  <a class="tree" href="#quote" id="treeGo"><span>Christmas tree pickup, $30 a tree</span><svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="Hodsden's Junk Removal, home"><img src="/img/wordmark-v3.webp" alt="Hodsden&#8217;s Junk Removal" width="640" height="164"></a>
     <div class="menu"><nav class="links" aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#quote">Get a quote</a></nav>
@@ -582,6 +582,7 @@ html.motion:not(.seen){--intro:1.55s}
       <h1><span class="vh">Hodsden&#8217;s Junk Removal, junk removal in Knoxville, TN: </span><span class="ln"><span style="--d:100ms">Haul it.</span></span><span class="ln"><span style="--d:190ms">Clear it.</span></span><span class="ln"><span style="--d:280ms"><em>Gone.</em></span></span></h1>
       <p class="lede fade" style="--d:460ms">Locally owned junk removal and cleanouts in Knoxville and East Tennessee. Send us a few photos and we&#8217;ll text you a quote.</p>
       <div class="hbtns fade" style="--d:540ms"><a class="btn go2" href="#quote" data-go>Get a quote<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn q" href="sms:+18653845247"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call or text</a></div>
+      <div class="fade" style="--d:600ms"><a class="tree" href="#quote" id="treeGo"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-tree"/></svg><span>Christmas tree pickup</span><b class="tn">$30 a tree</b><svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       <p class="hproof fade" style="--d:620ms"><span class="hpi"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><b>Licensed &amp; insured</b></span><span class="hpi"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><b>100% recommend</b></span></p>
     </div>
     <figure class="badge" id="hbadge"><div class="in"><img src="/img/trailer.webp" alt="Hodsden&#8217;s trailer loaded full of old deck boards" width="1000" height="997" fetchpriority="high"></div><figcaption>A full load of old decking</figcaption></figure>
@@ -606,7 +607,7 @@ html.motion:not(.seen){--intro:1.55s}
   <div class="wrap qlay">
     <div>
       <h2 id="qT" class="reveal">Get a quote <em>by text</em></h2>
-      <p class="lead reveal">Four quick taps and a few photos. Allen gets it right away and texts you a price.</p>
+      <p class="lead reveal" id="qL">Four quick taps and a few photos. Allen gets it right away and texts you a price.</p>
       <ul class="checks reveal">
         <li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-check"/></svg>No visit needed for most jobs</li>
         <li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-check"/></svg>Tell him when works for you</li>
@@ -761,7 +762,7 @@ html.motion:not(.seen){--intro:1.55s}
      and when, adds photos, and Allen texts back a quote.
      ===================================================================== */
   const SIZES={
-    tree:{q:'How many trees?',help:'$30 a tree.',o:[['one','1 tree','$30'],['two','2 trees','$60'],['more','3 or more','$30 each. Tell us how many in a note.']]},
+    tree:{q:'How many trees?',help:'$30 for each tree.',o:[['one','1 tree','$30'],['two','2 trees','$60'],['more','3 or more','Tell us how many in a note']]},
     junk:{q:'How much is there?',help:'A guess is fine.',o:[['few','A few items','A couch, a mattress, an appliance'],['pickup','About a pickup load',''],['half','Half a trailer','A room or a big pile'],['full','A full trailer or more','A garage’s worth']]},
     cleanout:{q:'What are we clearing?',help:'Everything goes: boxes, bags, old furniture.',o:[['room','One room or a porch',''],['garage','A garage, shed or basement',''],['multi','Several rooms',''],['house','A whole house','Move-out or estate']]},
     debris:{q:'How big is the pile?',help:'A guess is fine.',o:[['small','A small pile','Fits in a pickup bed'],['half','Half a trailer',''],['full','A full trailer or more','Deck tear-out, big jobs']]},
@@ -782,8 +783,11 @@ html.motion:not(.seen){--intro:1.55s}
       b.innerHTML='<span><b></b>'+(sub?'<small></small>':'')+'</span>'; b.querySelector('b').textContent=t; if(sub) b.querySelector('small').textContent=sub;
       b.onclick=()=>{ $$('#'+box.id+' .opt').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); onPick(k); }; box.appendChild(b); }); }
 
+  /* the section heading follows the job, so tree pickups don't ask people to get a quote */
+  const QH=$('#qT').innerHTML, QL=$('#qL').textContent;
+  function heading(){ const t=S.svc==='tree'; $('#qT').innerHTML=t?'Christmas <em>tree pickup</em>':QH; $('#qL').textContent=t?'Tell Allen how many and when. He’ll text you to set up the pickup.':QL; }
   /* ---------- step 1: what ---------- */
-  function pickSvc(v){ if(S.svc!==v) S.size=null; S.svc=v; $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v))); setTimeout(()=>go(2),RM?0:260); }
+  function pickSvc(v){ if(S.svc!==v) S.size=null; S.svc=v; heading(); $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v))); setTimeout(()=>go(2),RM?0:260); }
   $$('#svcPick .opt').forEach(b=>b.addEventListener('click',()=>pickSvc(b.dataset.v)));
   /* ---------- step 2: how much ---------- */
   function buildSize(){ const set=SIZES[S.svc]; if(!set) return; $('#sizeQ').textContent=set.q; $('#sizeHelp').textContent=set.help;
@@ -811,10 +815,10 @@ html.motion:not(.seen){--intro:1.55s}
     if(innerWidth>=960) qt.scrollTo({top:0,behavior:RM?'auto':'smooth'});
     if(!booted){ booted=true; return; }
     if(innerWidth<960){ const t=qt.getBoundingClientRect().top; if(t<0||t>innerHeight*.5) qt.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); } }
-  $('#treeGo').addEventListener('click',()=>{ if(step===5) $('#again').click(); if(S.svc!=='tree') S.size=null; S.svc='tree'; $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='tree'))); const b=booted; booted=false; go(2); booted=b; });
+  $('#treeGo').addEventListener('click',()=>{ if(step===5) $('#again').click(); if(S.svc!=='tree') S.size=null; S.svc='tree'; heading(); $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='tree'))); const b=booted; booted=false; go(2); booted=b; });
   $('#next').addEventListener('click',()=>{ if(!valid()||sending) return; if(step===4) submit(); else go(step+1); });
   $('#prev').addEventListener('click',()=>go(Math.max(1,step-1)));
-  $('#again').addEventListener('click',()=>{ S.svc=null; S.size=null; S.when=null; $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed','false')); go(1); });
+  $('#again').addEventListener('click',()=>{ S.svc=null; S.size=null; S.when=null; heading(); $$('#svcPick .opt').forEach(b=>b.setAttribute('aria-pressed','false')); go(1); });
 
   /* ---------- photos: up to 3, resized to 1280px JPEG so they upload fast ---------- */
   async function shrinkPhotos(){ const f=$('#fPhotos'); const files=f&&f.files?[...f.files].slice(0,3):[]; const out=[];
