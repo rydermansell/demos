@@ -481,6 +481,11 @@ function book_(client, d) {
   return { ok: true, id: id, slotLabel: slotLabel };
 }
 
+/** Who gets the owner's email. In test mode (TEXT_TEST_TO), anything from the test phone comes to MAIL_FROM instead, so testing never bothers the client. */
+function ownerMail_(client, fromPhone) {
+  const cfg = smsCfg_();
+  return cfg && cfg.testTo && e164_(fromPhone) === cfg.testTo ? MAIL_FROM : client.ownerEmail;
+}
 function notifyOwner_(client, b, range) {
   if (!b.slotStart && /^Quote request/.test(String(b.details || ''))) return notifyOwnerQuote_(client, b);
   const inbox = ownerLink_(client);
@@ -492,7 +497,7 @@ function notifyOwner_(client, b, range) {
     rows.map(r => '<tr><td style="color:#5d6459">' + esc_(r[0]) + '</td><td><b>' + esc_(String(r[1])) + '</b></td></tr>').join('') + '</table>' +
     '<p><a href="tel:' + b.phone.replace(/[^\d+]/g, '') + '">Call ' + esc_(b.name) + '</a> &nbsp;·&nbsp; <a href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">Directions</a> &nbsp;·&nbsp; <a href="' + inbox + '">Open your inbox</a></p>' +
     '<p style="color:#8a8f86;font-size:12px">Booking ' + b.id + ' · sent by PriceWink</p></div>';
-  if (client.ownerEmail) sendMail_({ to: client.ownerEmail, subject: subject, htmlBody: html, replyTo: b.email || undefined, name: 'PriceWink bookings' });
+  if (client.ownerEmail) sendMail_({ to: ownerMail_(client, b.phone), subject: subject, htmlBody: html, replyTo: b.email || undefined, name: 'PriceWink bookings' });
   ownerShortAlert_(client, b, inbox);
 }
 
@@ -516,7 +521,7 @@ function notifyOwnerQuote_(client, b) {
     rows.map(r => '<tr><td style="color:#5d6459;vertical-align:top;white-space:nowrap">' + esc_(r[0]) + '</td><td><b>' + esc_(String(r[1])) + '</b></td></tr>').join('') + '</table>' +
     (imgs.length ? '<p style="margin:0 0 8px;color:#5d6459">Photos they sent</p>' + imgs.join('') : '<p style="color:#5d6459">No photos sent.</p>') +
     '<p style="color:#8a8f86;font-size:12px;margin-top:16px">Request ' + b.id + ' from your website · sent by PriceWink</p></div>';
-  if (client.ownerEmail) sendMail_({ to: client.ownerEmail, subject: subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: 'PriceWink bookings' });
+  if (client.ownerEmail) sendMail_({ to: ownerMail_(client, b.phone), subject: subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: 'PriceWink bookings' });
   if (textOn_(client, 'alerts') && client.ownerCell) { try { quoteAlertText_(client, b, size); } catch (err) { console.error(err); } }
   else ownerShortAlert_(client, b, '');
 }
@@ -1431,7 +1436,7 @@ function voicemail_(client, p) {
   } catch (err) { console.error(err); }
   const tel = String(p.from || '').replace(/[^\d+]/g, '');
   if (client.ownerEmail) {
-    const o = { to: client.ownerEmail, name: 'PriceWink bookings', subject: 'Voicemail from ' + from + ' (' + len + ')',
+    const o = { to: ownerMail_(client, p.from), name: 'PriceWink bookings', subject: 'Voicemail from ' + from + ' (' + len + ')',
       htmlBody: '<div style="font-family:system-ui,sans-serif;font-size:15px;color:#121a14"><h2 style="margin:0 0 12px">New voicemail from ' + esc_(from) + '</h2>' +
         '<p>' + (audio ? 'The message is attached. Tap it to listen.' : 'Couldn’t attach the recording. Call them back.') + '</p>' +
         '<p><a href="tel:' + esc_(tel) + '">Call ' + esc_(from) + '</a></p><p style="color:#8a8f86;font-size:12px">Missed call to ' + esc_(client.name) + ' · sent by PriceWink</p></div>' };

@@ -212,5 +212,13 @@ E=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E.addClient('abc-fenc
 E.hook({action:'voice',client:'abc-fence',k:'hk',From:'+18655550300'});
 ok(E.sent[0].To==='+18655550999' && /^\[TEST for \(865\) 555-0300\]/.test(E.sent[0].Body),'TEXT_TEST_TO: redirected and labeled');
 
+// --- test mode: emails about the test phone go to PriceWink, real customers still reach the owner
+E=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E.addClient('abc-fence','owner@abc.com',ABC);
+const to=()=>E.mail.map(m=>m.to).join(), qr=ph=>{ E.mail.length=0; book(E,{slotStart:undefined,phone:ph,when:'This week',details:'Quote request: Half a trailer'}); return to(); };
+const vmail=ph=>{ E.mail.length=0; E.hook({action:'recording',client:'abc-fence',k:'hk',from:ph,RecordingUrl:'https://api.twilio.com/rec/RE2',RecordingDuration:'9'}); return to(); };
+ok(qr('(865) 555-0999')==='rj@getpricewink.com'&&vmail('+18655550999')==='rj@getpricewink.com','test phone: quote and voicemail emails skip the client');
+ok(qr('(865) 555-0300')==='owner@abc.com'&&vmail('+18655550300')==='owner@abc.com','real customer during test mode: owner still gets the emails');
+E=env(ON); E.addClient('abc-fence','owner@abc.com',ABC); ok(qr('(865) 555-0999')==='owner@abc.com','test mode off: always the owner');
+
 console.log(fails?fails+' FAILED':'ALL PASSED');
 if(fails) process.exit(1);
