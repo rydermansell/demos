@@ -202,6 +202,8 @@ Five texting features, all **off** until Twilio is set up and approved. Nothing 
 | `incomplete` | A customer who checked **"Text me about my quote"** and stopped before booking gets the owner's follow-up message (`followupText`) once, 30+ minutes later, with a fresh "pick up where you left off" link. The inbox shows "Auto-texted". |
 | `review` | A customer who checked the box gets a review request 30 minutes after the owner marks the job **Done** (`reviewText`, or the default; uses `reviewUrl`). |
 
+Quote requests (no time picked): the owner's alert includes up to 3 of the customer's photos. The Drive files are opened by link only for the send, locked again on the next 15-minute check, and Twilio's copy is deleted after that (`closePhotos_`). `ownerName` on the client's row is used in the customer's confirmation ("Allen will get back to you").
+
 Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern. Replies to the business number are forwarded to the owner (email, plus a text if `alerts` is on). Twilio handles STOP / HELP itself. If Twilio reports a customer unsubscribed, their lead is marked Don't contact. Every text is logged on the **Texts** tab (last 4 digits of the number only).
 
 **Consent:** the checkbox is unchecked by default and optional, as carriers require. Missed-call texts reply to someone who just called, so they need no checkbox. ABC Fence has the checkbox. Copy it to other sites (`#fSms` and `#sSms`, sent as `smsOk`).

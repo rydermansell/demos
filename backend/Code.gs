@@ -38,7 +38,7 @@
 
 const TZ = 'America/New_York';
 const DAYS_AHEAD = 14;
-const CLIENT_COLS = ['id', 'name', 'ownerEmail', 'ownerSms', 'calendarId', 'days', 'start', 'end', 'slotMinutes', 'leadHours', 'inboxKey', 'active', 'phone', 'site', 'busyCalendars', 'busyIcs', 'digest', 'reviewUrl', 'loginEmails', 'followupText', 'smsNumber', 'ownerCell', 'autoTexts', 'missedText', 'reviewText'];
+const CLIENT_COLS = ['id', 'name', 'ownerEmail', 'ownerSms', 'calendarId', 'days', 'start', 'end', 'slotMinutes', 'leadHours', 'inboxKey', 'active', 'phone', 'site', 'busyCalendars', 'busyIcs', 'digest', 'reviewUrl', 'loginEmails', 'followupText', 'smsNumber', 'ownerCell', 'autoTexts', 'missedText', 'reviewText', 'ownerName'];
 const BLOCK_PREFIX = 'Blocked: ';
 /** Emails go out from your business address. It must be set up in this Gmail account under Settings > Accounts > "Send mail as".
  *  If it isn't (or Gmail refuses), emails still go out from the Gmail address, so nothing is ever lost. */
@@ -517,7 +517,75 @@ function notifyOwnerQuote_(client, b) {
     (imgs.length ? '<p style="margin:0 0 8px;color:#5d6459">Photos they sent</p>' + imgs.join('') : '<p style="color:#5d6459">No photos sent.</p>') +
     '<p style="color:#8a8f86;font-size:12px;margin-top:16px">Request ' + b.id + ' from your website · sent by PriceWink</p></div>';
   if (client.ownerEmail) sendMail_({ to: client.ownerEmail, subject: subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: 'PriceWink bookings' });
-  ownerShortAlert_(client, b, '');
+  if (textOn_(client, 'alerts') && client.ownerCell) { try { quoteAlertText_(client, b, size); } catch (err) { console.error(err); } }
+  else ownerShortAlert_(client, b, '');
+}
+
+/** Quote request text to the owner: who, how much, when, where, and up to ALERT_PHOTOS of the customer's photos in the same text. */
+const ALERT_PHOTOS = 4;
+function quoteAlertText_(client, b, size) {
+  const ids = String(b.photos || '').split(',').filter(String), when = b.urgent ? 'ASAP' : String(b.slotLabel || '').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
+  const lines = n => ['New quote request from ' + b.name, [size || b.service, when].filter(String).join(', '), b.address, prettyPhone_(b.phone),
+    ids.length > n ? (n ? ids.length - n + ' more' : ids.length) + (ids.length - n === 1 ? ' photo' : ' photos') + ' in your email' : ''].filter(String).join('\n');
+  const open = openPhotos_(b.id, ids.slice(0, ALERT_PHOTOS));
+  let res = { ok: false };
+  try { res = sendSms_(client, client.ownerCell, lines(open.urls.length), 'alert', open.urls); } finally { photosSent_(open, res.ok ? res.sid : ''); }
+  if (!res.ok && open.urls.length) sendSms_(client, client.ownerCell, lines(0), 'alert');   // the picture text was refused: still send the words
+}
+
+/*
+ * Photos in a text: Twilio has to fetch each picture from a public link, so the files are opened "anyone with the link" just for the send.
+ * closePhotos_ (every 15 minutes) makes them private again, then deletes Twilio's copy. What still needs closing is kept in script
+ * properties (photos_<booking id>) and written BEFORE anything is opened, so a crash can never leave a photo open for good.
+ */
+const PHOTO_OPEN_MINUTES = 2, TWILIO_MEDIA_MINUTES = 10;
+function openPhotos_(bookingId, ids) {
+  const out = { key: 'photos_' + bookingId, ids: ids, urls: [] };
+  if (!ids.length || !smsCfg_()) return out;
+  PropertiesService.getScriptProperties().setProperty(out.key, JSON.stringify({ ids: ids, t: Date.now() }));
+  ids.forEach(id => {
+    try {
+      DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const url = 'https://lh3.googleusercontent.com/d/' + id + '=w1000-rj', t = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (t.getResponseCode() === 200 && /^image\//i.test(String(t.getHeaders()['Content-Type'] || ''))) out.urls.push(url);
+    } catch (err) { console.error(err); }
+  });
+  return out;
+}
+function photosSent_(open, sid) {
+  if (!open.ids.length || !smsCfg_()) return;
+  const p = PropertiesService.getScriptProperties();
+  if (sid && open.urls.length) p.setProperty(open.key, JSON.stringify({ ids: open.ids, t: Date.now(), sid: sid }));
+  else if (lockPhotos_(open.ids)) p.deleteProperty(open.key);   // nothing went out: lock them right away
+}
+/** Makes the files private again. True when every one is locked (or gone). */
+function lockPhotos_(ids) {
+  let ok = true;
+  ids.forEach(id => { try { const f = DriveApp.getFileById(id); f.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (err) { if (!/not found|no item with the given id/i.test(String(err))) ok = false; console.error(err); } });   // a deleted file needs no lock
+  return ok;
+}
+function closePhotos_() {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now();
+  Object.keys(all).filter(k => k.indexOf('photos_') === 0).forEach(k => {
+    let o; try { o = JSON.parse(all[k]); } catch (err) { p.deleteProperty(k); return; }
+    const age = (now - Number(o.t || 0)) / 60000;
+    if (!o.locked) {
+      if (age < PHOTO_OPEN_MINUTES || !lockPhotos_(o.ids || [])) return;   // not yet, or a file would not lock: try again next time
+      o.locked = true; if (!o.sid) { p.deleteProperty(k); return; }
+      p.setProperty(k, JSON.stringify(o));
+    }
+    if (age >= TWILIO_MEDIA_MINUTES && (deleteTwilioMedia_(o.sid) || age > 2 * 1440)) p.deleteProperty(k);
+  });
+}
+/** Deletes the pictures Twilio stored with one message. True when none are left. */
+function deleteTwilioMedia_(sid) {
+  const id = PropertiesService.getScriptProperties().getProperty('TWILIO_SID'), token = PropertiesService.getScriptProperties().getProperty('TWILIO_TOKEN');
+  if (!id || !token) return false;
+  const base = 'https://api.twilio.com/2010-04-01/Accounts/' + id + '/Messages/' + sid + '/Media', o = { muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(id + ':' + token) } };
+  try {
+    const r = UrlFetchApp.fetch(base + '.json', o); if (r.getResponseCode() !== 200) return r.getResponseCode() === 404;
+    return (JSON.parse(r.getContentText()).media_list || []).every(m => { const c = UrlFetchApp.fetch(base + '/' + m.sid + '.json', Object.assign({ method: 'delete' }, o)).getResponseCode(); return c < 300 || c === 404; });
+  } catch (err) { console.error(err); return false; }
 }
 
 function ownerShortAlert_(client, b, inbox) {
@@ -1262,7 +1330,7 @@ function last4_(v) { const d = String(v || '').replace(/\D/g, ''); return d ? '�
 function prettyPhone_(v) { const d = String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(v || ''); }
 
 /** Sends one text from the client's own number. Never throws for Twilio errors; returns { ok, sid?, error? } and logs it on the Texts tab. */
-function sendSms_(client, to, body, kind) {
+function sendSms_(client, to, body, kind, media) {
   const cfg = smsCfg_(), dest = e164_(to), from = e164_(client.smsNumber);
   const log = (status, detail) => { try { tab_('Texts', TEXT_COLS).appendRow([new Date(), client.id, last4_(dest || to), kind, status, cell_(clean_(detail, 200))]); } catch (err) {} };
   if (!cfg || !from) { log('skipped', 'texting is off'); return { ok: false, error: 'off' }; }
@@ -1273,7 +1341,10 @@ function sendSms_(client, to, body, kind) {
   if (seen) body = String(body).replace(STOP_RE, '').trim();
   const text = (cfg.testTo ? '[TEST for ' + prettyPhone_(dest) + '] ' : '') + String(body).slice(0, 640);
   const res = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + cfg.sid + '/Messages.json', {
-    method: 'post', muteHttpExceptions: true, payload: { To: cfg.testTo || dest, From: from, Body: text },
+    method: 'post', muteHttpExceptions: true,
+    payload: media && media.length   // several MediaUrl fields need a hand-built form body
+      ? [['To', cfg.testTo || dest], ['From', from], ['Body', text]].concat(media.map(u => ['MediaUrl', u])).map(kv => kv[0] + '=' + encodeURIComponent(kv[1])).join('&')
+      : { To: cfg.testTo || dest, From: from, Body: text },
     headers: { Authorization: 'Basic ' + Utilities.base64Encode(cfg.sid + ':' + cfg.token) }
   });
   let j = {}; try { j = JSON.parse(res.getContentText()); } catch (err) {}
@@ -1299,7 +1370,10 @@ function changeLine_(client) { return client.phone ? ' Need to change it? Call o
 function confirmText_(client, b) {
   if (!textOn_(client, 'confirm')) return false;
   const first = String(b.name || '').split(' ')[0] || 'there';
-  const msg = b.slotStart
+  const quote = !b.slotStart && /^Quote request:/.test(String(b.details || '')), owner = String(client.ownerName || '').trim();
+  const msg = quote
+    ? 'Hi ' + first + ', it\'s ' + client.name + '. We got your quote request and ' + (owner ? owner + ' will' : 'we\'ll') + ' get back to you soon with a price.' + (client.phone ? ' Questions? Call or text ' + client.phone + '.' : '') + ' (Reply STOP to opt out.)'
+    : b.slotStart
     ? 'Hi ' + first + ', you’re booked with ' + client.name + ' for ' + b.slotLabel + (b.address ? ' at ' + b.address : '') + '.' + changeLine_(client) + ' (Reply STOP to opt out.)'
     : 'Hi ' + first + ', ' + client.name + ' got your request' + (b.service ? ' for ' + String(b.service).toLowerCase() : '') + ' and will reach out soon to set a time.' + (client.phone ? ' Questions? Call ' + client.phone + '.' : '') + ' (Reply STOP to opt out.)';
   const res = sendSms_(client, b.phone, msg, 'confirm');
@@ -1421,6 +1495,7 @@ function ownerText_(client, p, body) {
 /* ---------- scheduled texts (every 15 minutes) ---------- */
 
 function runAutoTexts() {
+  try { closePhotos_(); } catch (err) { console.error(err); }       // any hour, even with texting off
   if (!smsCfg_()) return;
   const h = Number(Utilities.formatDate(new Date(), TZ, 'H'));
   if (h < 9 || h >= 20) return;                                     // customers only get texts 9 AM to 8 PM Eastern

@@ -172,6 +172,41 @@ E2=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E2.addClient('abc-fe
 E2.hook({action:'sms_in',client:'abc-fence',k:'hk',From:'+18655550999',Body:'done'});
 ok(E2.sent.length===1 && E2.sent[0].To==='+18655550999' && /Got it/.test(E2.sent[0].Body),'test mode: the test phone can use done too');
 
+// --- quote requests: photos in the owner's text, opened only for the send
+{
+  const PIC='data:image/jpeg;base64,'+Buffer.from('x').toString('base64');
+  const penv=(o={})=>{ const E=env(ON), files={}, base=E.ctx.UrlFetchApp.fetch; E.files=files; E.o=o; E.calls=[]; let n=0;
+    const fld={createFile:()=>{ const id='F'+(++n); files[id]={open:false,was:0}; return {getId:()=>id}; }};
+    E.ctx.DriveApp={Access:{ANYONE_WITH_LINK:'any',PRIVATE:'priv'},Permission:{VIEW:'v',NONE:'n'},getFoldersByName:()=>({hasNext:()=>true,next:()=>fld}),createFolder:()=>fld,
+      getFileById:id=>{ if(!files[id]) throw new Error('No item with the given ID could be found'); return {getBlob:()=>({setName(){return this;}}),setSharing:a=>{ if(a==='priv'&&E.o.lockFails) throw new Error('server error'); files[id].open=a==='any'; if(files[id].open) files[id].was++; }}; }};
+    E.ctx.Utilities.newBlob=()=>({}); E.ctx.Utilities.base64Decode=()=>[];
+    E.ctx.PropertiesService={getScriptProperties:()=>Object.assign({},E.P,{getProperties:()=>Object.assign({},E.store),getProperty:k=>k in E.store?E.store[k]:E.P.getProperty(k),setProperty:(k,v)=>{E.store[k]=v;},deleteProperty:k=>{delete E.store[k];}})}; E.store={};
+    E.ctx.UrlFetchApp={fetch:(u,q)=>{ q=q||{}; E.calls.push((q.method||'get')+' '+u);
+      const lh=u.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/(F\d+)=/); if(lh) return {getResponseCode:()=>files[lh[1]].open&&!E.o.noFetch?200:403,getHeaders:()=>({'Content-Type':'image/jpeg'})};
+      if(/\/Media\.json$/.test(u)) return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({media_list:[{sid:'ME1'},{sid:'ME2'}]})};
+      if(/\/Media\/ME/.test(u)) return {getResponseCode:()=>204};
+      if(typeof q.payload==='string'){ const f=new URLSearchParams(q.payload), media=f.getAll('MediaUrl'); if(E.o.mmsFails) return {getResponseCode:()=>400,getContentText:()=>'{"code":1}'};
+        E.sent.push({To:f.get('To'),From:f.get('From'),Body:f.get('Body'),media}); return {getResponseCode:()=>201,getContentText:()=>'{"sid":"SMpic"}'}; }
+      return base(u,q); }};
+    E.addClient('hodsden','allen@x.com',{name:"Hodsden's Junk Removal",smsNumber:'(865) 555-0900',ownerCell:'865-555-0101',autoTexts:'alerts, confirm',phone:'(865) 555-0101',ownerName:'Allen'});
+    E.ask=x=>E.post(Object.assign({action:'book',client:'hodsden',name:'Ryder Mansell',phone:'8655550200',address:'1 Beechwood Dr',job:'Cleanout',when:'This week',details:'Quote request: A garage, shed or basement \u00b7 This week',smsOk:true},x||{}));
+    E.isOpen=()=>Object.values(files).some(f=>f.open); E.age=m=>Object.keys(E.store).filter(k=>/^photos_/.test(k)).forEach(k=>{const v=JSON.parse(E.store[k]); v.t-=m*60000; E.store[k]=JSON.stringify(v);}); E.keys=()=>Object.keys(E.store).filter(k=>/^photos_/.test(k)).length; return E; };
+  let P=penv(); ok(P.ask({photos:[PIC,PIC]}).ok,'quote with 2 photos: accepted');
+  let al=P.sent.find(s=>s.To==='+18655550101');
+  ok(al&&al.Body==='New quote request from Ryder Mansell\nA garage, shed or basement, this week\n1 Beechwood Dr\n(865) 555-0200'&&al.media.length===2,'owner alert: readable, both photos attached');
+  let cu=P.sent.find(s=>s.To==='+18655550200');
+  ok(cu&&!cu.media&&cu.Body==="Hi Ryder, it's Hodsden's Junk Removal. We got your quote request and Allen will get back to you soon with a price. Questions? Call or text (865) 555-0101. (Reply STOP to opt out.)",'customer confirmation: new wording, no photos');
+  ok(P.isOpen(),'photos open while Twilio fetches them'); P.ctx.closePhotos_(); ok(P.isOpen(),'not locked in the first 2 minutes');
+  atHour(P,23); P.age(3); P.ctx.runAutoTexts(); ok(!P.isOpen()&&P.keys()===1,'next check locks them, even at 11 PM');
+  ok(!P.calls.some(c=>/^delete/.test(c)),"Twilio's copy kept until it has had time to deliver"); P.age(15); P.ctx.runAutoTexts();
+  ok(P.calls.filter(c=>/^delete .*Media\/ME/.test(c)).length===2&&P.keys()===0,"then Twilio's copies are deleted, nothing left to do");
+  P=penv(); P.ask({urgent:true}); ok(/basement, ASAP\n/.test(P.sent[0].Body)&&!/EMERGENCY/.test(P.sent[0].Body)&&!P.sent[0].media&&!P.calls.some(c=>/lh3/.test(c)),'no photos, ASAP: plain text, no EMERGENCY');
+  P=penv({noFetch:true}); P.ask({photos:[PIC]}); ok(/1 photo in your email$/.test(P.sent[0].Body)&&!P.isOpen()&&P.keys()===0,'photo will not load: words go out, says it is in the email, locked at once');
+  P=penv({mmsFails:true}); P.ask({photos:[PIC]}); ok(/1 photo in your email$/.test(P.sent.find(s=>s.To==='+18655550101').Body)&&!P.isOpen()&&P.keys()===0,'picture text refused: plain text sent instead, locked at once');
+  P=penv(); P.ask({photos:[PIC]}); P.o.lockFails=true; P.age(3); P.ctx.closePhotos_(); ok(P.isOpen()&&P.keys()===1,'lock fails: remembered'); P.o.lockFails=false; P.ctx.closePhotos_(); ok(!P.isOpen(),'and locked on the next check');
+  P=penv(); P.ask({photos:[PIC]}); P.store.TEXTING='off'; P.age(3); P.ctx.runAutoTexts(); ok(!P.isOpen(),'texting turned off: photos still get locked');
+}
+
 // --- test mode: every text goes to Ryder's phone
 E=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E.addClient('abc-fence','owner@abc.com',ABC);
 E.hook({action:'voice',client:'abc-fence',k:'hk',From:'+18655550300'});

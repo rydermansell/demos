@@ -13,7 +13,7 @@ function makeEnv(){
     if(p.hour==='24') p.hour='00';
     return pat.replace("'T'",'T').replace(/yyyy|yy|MM|dd|HH|mm|ss|EEE|H|m/g,t=>({yyyy:p.year,yy:p.year.slice(2),MM:p.month,dd:p.day,HH:p.hour,mm:p.minute,ss:p.second,EEE:p.weekday,H:String(+p.hour),m:String(+p.minute)}[t])); };
   const ctx={ console, Date, JSON, Math, String, Number, Object, Array, Error, isNaN, parseInt, encodeURIComponent, RegExp,
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v;}})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v;},getProperties:()=>Object.assign({},props),deleteProperty:k=>{delete props[k];}})},
     SpreadsheetApp:{openById:()=>ss, getActiveSpreadsheet:()=>ss},
     CacheService:{getScriptCache:()=>({get:k=>k in cache?cache[k]:null,put:(k,v)=>{cache[k]=String(v);},remove:k=>{delete cache[k];}})},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){},hasLock:()=>false})},
