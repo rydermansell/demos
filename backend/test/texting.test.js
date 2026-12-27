@@ -193,7 +193,8 @@ ok(E2.sent.length===1 && E2.sent[0].To==='+18655550999' && /Got it/.test(E2.sent
     E.isOpen=()=>Object.values(files).some(f=>f.open); E.age=m=>Object.keys(E.store).filter(k=>/^photos_/.test(k)).forEach(k=>{const v=JSON.parse(E.store[k]); v.t-=m*60000; E.store[k]=JSON.stringify(v);}); E.keys=()=>Object.keys(E.store).filter(k=>/^photos_/.test(k)).length; return E; };
   let P=penv(); ok(P.ask({photos:[PIC,PIC]}).ok,'quote with 2 photos: accepted');
   let al=P.sent.find(s=>s.To==='+18655550101');
-  ok(al&&al.Body==='New quote request from Ryder Mansell\nA garage, shed or basement, this week\n1 Beechwood Dr\n(865) 555-0200'&&al.media.length===2,'owner alert: readable, both photos attached');
+  ok(al&&al.Body==='New quote request from Ryder Mansell\nA garage, shed or basement, this week\n1 Beechwood Dr\n(865) 555-0200'&&!al.media,'owner alert: readable, words only so the number is tappable');
+  let ph=P.sent.filter(s=>s.To==='+18655550101')[1]; ok(ph&&ph.Body==='Photos from Ryder'&&ph.media.length===2,'photos follow right after in their own text');
   let cu=P.sent.find(s=>s.To==='+18655550200');
   ok(cu&&!cu.media&&cu.Body==="Hi Ryder, it's Hodsden's Junk Removal. We got your quote request and Allen will get back to you soon with a price. Questions? Call or text (865) 555-0101. (Reply STOP to opt out.)",'customer confirmation: new wording, no photos');
   ok(P.isOpen(),'photos open while Twilio fetches them'); P.ctx.closePhotos_(); ok(P.isOpen(),'not locked in the first 2 minutes');
@@ -202,7 +203,7 @@ ok(E2.sent.length===1 && E2.sent[0].To==='+18655550999' && /Got it/.test(E2.sent
   ok(P.calls.filter(c=>/^delete .*Media\/ME/.test(c)).length===2&&P.keys()===0,"then Twilio's copies are deleted, nothing left to do");
   P=penv(); P.ask({urgent:true}); ok(/basement, ASAP\n/.test(P.sent[0].Body)&&!/EMERGENCY/.test(P.sent[0].Body)&&!P.sent[0].media&&!P.calls.some(c=>/lh3/.test(c)),'no photos, ASAP: plain text, no EMERGENCY');
   P=penv({noFetch:true}); P.ask({photos:[PIC]}); ok(/1 photo in your email$/.test(P.sent[0].Body)&&!P.isOpen()&&P.keys()===0,'photo will not load: words go out, says it is in the email, locked at once');
-  P=penv({mmsFails:true}); P.ask({photos:[PIC]}); ok(/1 photo in your email$/.test(P.sent.find(s=>s.To==='+18655550101').Body)&&!P.isOpen()&&P.keys()===0,'picture text refused: plain text sent instead, locked at once');
+  P=penv({mmsFails:true}); P.ask({photos:[PIC]}); {const o=P.sent.filter(s=>s.To==='+18655550101'); ok(o.length===2&&/^New quote request/.test(o[0].Body)&&o[1].Body==='Their photos are in your email.'&&!P.isOpen()&&P.keys()===0,'picture text refused: told they are in the email, locked at once');}
   P=penv(); P.ask({photos:[PIC]}); P.o.lockFails=true; P.age(3); P.ctx.closePhotos_(); ok(P.isOpen()&&P.keys()===1,'lock fails: remembered'); P.o.lockFails=false; P.ctx.closePhotos_(); ok(!P.isOpen(),'and locked on the next check');
   P=penv(); P.ask({photos:[PIC]}); P.store.TEXTING='off'; P.age(3); P.ctx.runAutoTexts(); ok(!P.isOpen(),'texting turned off: photos still get locked');
 }

@@ -526,16 +526,21 @@ function notifyOwnerQuote_(client, b) {
   else ownerShortAlert_(client, b, '');
 }
 
-/** Quote request text to the owner: who, how much, when, where, and up to ALERT_PHOTOS of the customer's photos in the same text. */
+/**
+ * Quote request text to the owner: who, how much, when, where and their number, then the customer's photos (up to ALERT_PHOTOS) in a second text.
+ * Two texts on purpose: in a text that has pictures, Apple's Messages app underlines phone numbers a few letters off, so the number is hard to tap.
+ */
 const ALERT_PHOTOS = 4;
 function quoteAlertText_(client, b, size) {
   const ids = String(b.photos || '').split(',').filter(String), when = b.urgent ? 'ASAP' : String(b.slotLabel || '').replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
-  const lines = n => ['New quote request from ' + b.name, [size || b.service, when].filter(String).join(', '), b.address, prettyPhone_(b.phone),
-    ids.length > n ? (n ? ids.length - n + ' more' : ids.length) + (ids.length - n === 1 ? ' photo' : ' photos') + ' in your email' : ''].filter(String).join('\n');
-  const open = openPhotos_(b.id, ids.slice(0, ALERT_PHOTOS));
+  const open = openPhotos_(b.id, ids.slice(0, ALERT_PHOTOS)), n = open.urls.length, left = ids.length - n;
   let res = { ok: false };
-  try { res = sendSms_(client, client.ownerCell, lines(open.urls.length), 'alert', open.urls); } finally { photosSent_(open, res.ok ? res.sid : ''); }
-  if (!res.ok && open.urls.length) sendSms_(client, client.ownerCell, lines(0), 'alert');   // the picture text was refused: still send the words
+  try {
+    sendSms_(client, client.ownerCell, ['New quote request from ' + b.name, [size || b.service, when].filter(String).join(', '), b.address, prettyPhone_(b.phone),
+      left ? left + (n ? ' more' : '') + (left === 1 ? ' photo' : ' photos') + ' in your email' : ''].filter(String).join('\n'), 'alert');
+    if (n) res = sendSms_(client, client.ownerCell, 'Photos from ' + (String(b.name || '').trim().split(' ')[0] || 'the customer'), 'photos', open.urls);
+  } finally { photosSent_(open, res.ok ? res.sid : ''); }
+  if (n && !res.ok) sendSms_(client, client.ownerCell, 'Their photos are in your email.', 'alert');   // the picture text was refused
 }
 
 /*
@@ -1344,7 +1349,7 @@ function sendSms_(client, to, body, kind, media) {
   const STOP_RE = /\s*\(?\s*Reply STOP to opt out\.?\s*\)?/i, props = PropertiesService.getScriptProperties(), seenKey = 'stopsent_' + client.id + '_' + dest;
   const hasStop = STOP_RE.test(String(body)), seen = hasStop && !!props.getProperty(seenKey);
   if (seen) body = String(body).replace(STOP_RE, '').trim();
-  const text = (cfg.testTo ? '[TEST for ' + prettyPhone_(dest) + '] ' : '') + String(body).slice(0, 640);
+  const text = (cfg.testTo ? (media && media.length ? '[TEST] ' : '[TEST for ' + prettyPhone_(dest) + '] ') : '') + String(body).slice(0, 640);
   const res = UrlFetchApp.fetch('https://api.twilio.com/2010-04-01/Accounts/' + cfg.sid + '/Messages.json', {
     method: 'post', muteHttpExceptions: true,
     payload: media && media.length   // several MediaUrl fields need a hand-built form body
