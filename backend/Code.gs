@@ -1234,6 +1234,7 @@ function overlaps_(s, client, busy) {
  *               then hears a short voicemail greeting; the voicemail is emailed to the owner
  *   incomplete  a customer who ticked "text me about my quote" and stopped before booking gets the follow-up message once, 30+ min later
  *   review      a customer who ticked the box gets the review request 2 hours after the owner marks the job Done
+ *               (in the inbox, or by texting "done" / "done Sarah" to the Twilio number from his cell, see ownerText_)
  * Customers' replies to the Twilio number are forwarded to the owner. Twilio handles STOP / HELP itself.
  * "Reply STOP to opt out" is only added to the first text each customer gets from a business (see sendSms_).
  * Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern.
@@ -1370,12 +1371,51 @@ function voicemail_(client, p) {
 function reply_(client, p) {
   const body = clean_(p.Body, 1000), from = prettyPhone_(p.From);
   if (!body || /^(stop|stopall|unsubscribe|cancel|end|quit|start|unstop|yes|help|info)$/i.test(body)) return;   // Twilio answers these itself
-  if (e164_(p.From) === e164_(client.ownerCell)) return;
+  if (isOwnerCell_(client, p.From)) { ownerText_(client, p, body); return; }
   if (client.ownerEmail) sendMail_({ to: client.ownerEmail, name: 'PriceWink bookings', subject: 'Text from ' + from,
     htmlBody: '<div style="font-family:system-ui,sans-serif;font-size:15px;color:#121a14"><p><b>' + esc_(from) + '</b> texted ' + esc_(client.name) + ':</p>' +
       '<p style="padding:12px 14px;background:#f3f4f1;border-radius:12px">' + esc_(body) + '</p>' +
       '<p><a href="sms:' + esc_(String(p.From || '').replace(/[^\d+]/g, '')) + '">Text back</a> · <a href="tel:' + esc_(String(p.From || '').replace(/[^\d+]/g, '')) + '">Call</a></p></div>' });
   if (textOn_(client, 'alerts') && client.ownerCell) sendSms_(client, client.ownerCell, 'Text from ' + from + ': ' + body.slice(0, 300), 'alert');
+}
+
+/** The owner's own cell. In test mode (TEXT_TEST_TO) your test phone counts too, so you can try owner commands. */
+function isOwnerCell_(client, num) {
+  const n = e164_(num), cfg = smsCfg_();
+  return !!n && (n === e164_(client.ownerCell) || !!(cfg && cfg.testTo && n === cfg.testTo));
+}
+
+/**
+ * The owner texts "done", "done Sarah" or "done 0123" (last 4 of their number) to his business number after a website job:
+ * the request is marked Done, and the customer gets the review text REVIEW_DELAY_HOURS later (see reviewTexts_).
+ * Any other text from the owner is ignored.
+ */
+const DONE_LOOKBACK_DAYS = 60;
+function ownerText_(client, p, body) {
+  const m = /^done\b[\s:,.!-]*(.*)$/i.exec(body.replace(/\s+/g, ' ').trim());
+  if (!m || !textOn_(client, 'review')) return;
+  const say = msg => sendSms_(client, p.From, msg, 'owner');
+  const first = b => String(b.name || '').trim().split(' ')[0] || 'them';
+  const label = b => String(b.name || 'No name').trim() + ' (' + last4_(b.phone).slice(1) + ')';
+  const key = v => String(v).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
+  const who = key(m[1]);
+  locked_(() => {
+    const recent = bookingsFor_(client.id).filter(b => b.status !== 'Canceled' && Date.now() - new Date(b.created).getTime() < DONE_LOOKBACK_DAYS * 86400000);
+    const hit = b => /^\d{4,}$/.test(who.replace(/ /g, '')) ? String(b.phone || '').replace(/\D/g, '').endsWith(who.replace(/ /g, '').slice(-10))
+      : (' ' + key(b.name)).indexOf(' ' + who) >= 0;
+    const open = recent.filter(b => b.status !== 'Done'), found = who ? open.filter(hit) : open;
+    if (!found.length) {
+      if (who && recent.some(b => b.status === 'Done' && hit(b))) return say('That one\'s already marked done.');
+      return say(who ? 'I couldn\'t find an open website request for "' + m[1].trim().slice(0, 40) + '".' + (open.length ? ' Open ones: ' + open.slice(-5).map(label).join(', ') + '.' : '')
+        : 'There aren\'t any open website requests right now.');
+    }
+    if (found.length > 1) return say('Which one? Text "done" and the last 4 of their number: ' + found.slice(-5).map(label).join(', '));
+    const b = found[0];
+    if (!setStatus_(client, { id: b.id, status: 'Done' }).ok) return say('Something went wrong marking that done. Try again in a minute.');
+    if (b.smsOk !== 'Yes') return say('Got it, ' + first(b) + ' is marked done. They didn\'t OK texts, so I won\'t send a review request.');
+    const sendHour = Number(Utilities.formatDate(new Date(Date.now() + REVIEW_DELAY_HOURS * 3600000), TZ, 'H'));   // texts go out 9 AM to 8 PM
+    say('Got it! I\'ll text ' + first(b) + ' for a review ' + (sendHour >= 9 && sendHour < 20 ? 'in about ' + REVIEW_DELAY_HOURS + ' hours.' : 'in the morning.'));
+  });
 }
 
 /* ---------- scheduled texts (every 15 minutes) ---------- */

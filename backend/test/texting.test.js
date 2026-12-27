@@ -142,9 +142,40 @@ const n2=E.sent.length; E.ctx.sendDigests(); ok(E.sent.length===n2,'reminder tex
 E2=env(ON); E2.addClient('abc-fence','o@x.com',Object.assign({},ABC,{autoTexts:'alerts'})); book(E2);
 ok(!E2.sent.some(s=>s.To==='+18655550200'),'confirm not enabled: no customer text');
 
+// --- owner texts "done": job marked Done, review text follows
+E=env(ON); E.addClient('abc-fence','owner@abc.com',Object.assign({},ABC,{autoTexts:'alerts, review'}));
+atHour(E,12);
+const OWN='+18655550101', inTxt=(from,body)=>{ E.sent.length=0; E.mail.length=0; E.hook({action:'sms_in',client:'abc-fence',k:'hk',From:from,Body:body}); return E.sent; };
+const D=E.get({action:'slots',client:'abc-fence'}).days, mk=(name,phone,i,ok_)=>book(E,{name,phone,smsOk:ok_,slotStart:D[3].times[i].start});
+const stat=id=>{ const H=E.sheets.Bookings[0], r=E.sheets.Bookings.find(q=>q[H.indexOf('id')]===id); return {s:r[H.indexOf('status')],d:r[H.indexOf('doneAt')]}; };
+ok(inTxt(OWN,'done').length===1 && /aren't any open/.test(E.sent[0].Body),'done with nothing open: says so');
+const s1=mk('Sarah Cole','(865) 555-0211',0,true);
+let o=inTxt('+18655550211','done Sarah');
+ok(stat(s1.id).s!=='Done' && o.some(m=>m.To===OWN&&/^Text from/.test(m.Body)),'a customer texting done: not a command, forwarded as usual');
+o=inTxt(OWN,'Done sarah!');
+ok(stat(s1.id).s==='Done' && stat(s1.id).d && o.length===1 && o[0].To===OWN && /text Sarah for a review in about 2 hours/.test(o[0].Body),'done Sarah: marked Done, owner gets a confirmation');
+ok(/already marked done/.test(inTxt(OWN,'done sarah')[0].Body),'done twice: says already done');
+const s2=mk('Sarah Dunn','(865) 555-0212',1,true), s3=mk('Bo Reed','(865) 555-0213',2,false);
+ok(/^Which one\?/.test(inTxt(OWN,'done')[0].Body) && /Sarah Dunn \(0212\), Bo Reed \(0213\)/.test(E.sent[0].Body) && stat(s2.id).s!=='Done','several open: asks which one, marks nothing');
+ok(/couldn't find an open website request for "Zed"/.test(inTxt(OWN,'done Zed')[0].Body),'unknown name: says so');
+o=inTxt(OWN,'done 0213'); ok(stat(s3.id).s==='Done' && /didn't OK texts/.test(o[0].Body),'done by last 4: works, no review promised without consent');
+ok(!inTxt(OWN,'thanks').length && !E.mail.length && stat(s2.id).s!=='Done','other texts from the owner are ignored');
+ok(!inTxt(OWN,'donety').length,'words that only start with done are ignored');
+atHour(E,21); ok(/in the morning/.test(inTxt(OWN,'done')[0].Body) && stat(s2.id).s==='Done','late in the day, only one open: plain done works, says morning');
+const Bd=E.sheets.Bookings, dA=Bd[0].indexOf('doneAt'); Bd.slice(1).forEach(r=>{ if(r[dA]) r[dA]=new Date(realNow()-3*3600000).toISOString(); });
+E.sent.length=0; atHour(E,12); E.ctx.runAutoTexts();
+ok(E.sent.length===2 && E.sent.every(m=>['+18655550211','+18655550212'].includes(m.To)&&/review/.test(m.Body)),'review texts go to both Sarahs, not to Bo');
+E2=env(ON); E2.addClient('abc-fence','o@x.com',Object.assign({},ABC,{autoTexts:'alerts'})); const q=book(E2,{smsOk:true}); E2.sent.length=0;
+E2.hook({action:'sms_in',client:'abc-fence',k:'hk',From:OWN,Body:'done'});
+ok(!E2.sent.length && E2.sheets.Bookings[1][3]!=='Done','review not turned on for a client: done does nothing');
+E2=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E2.addClient('abc-fence','o@x.com',ABC); book(E2,{smsOk:true}); E2.sent.length=0;
+E2.hook({action:'sms_in',client:'abc-fence',k:'hk',From:'+18655550999',Body:'done'});
+ok(E2.sent.length===1 && E2.sent[0].To==='+18655550999' && /Got it/.test(E2.sent[0].Body),'test mode: the test phone can use done too');
+
 // --- test mode: every text goes to Ryder's phone
 E=env(Object.assign({},ON,{TEXT_TEST_TO:'865-555-0999'})); E.addClient('abc-fence','owner@abc.com',ABC);
 E.hook({action:'voice',client:'abc-fence',k:'hk',From:'+18655550300'});
 ok(E.sent[0].To==='+18655550999' && /^\[TEST for \(865\) 555-0300\]/.test(E.sent[0].Body),'TEXT_TEST_TO: redirected and labeled');
 
 console.log(fails?fails+' FAILED':'ALL PASSED');
+if(fails) process.exit(1);
