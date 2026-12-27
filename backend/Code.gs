@@ -1233,7 +1233,7 @@ function overlaps_(s, client, busy) {
  *   missed      a call that rings out on the owner's phone forwards to the Twilio number: the caller gets a text with the quote link,
  *               then hears a short voicemail greeting; the voicemail is emailed to the owner
  *   incomplete  a customer who ticked "text me about my quote" and stopped before booking gets the follow-up message once, 30+ min later
- *   review      a customer who ticked the box gets the review request 2 hours after the owner marks the job Done
+ *   review      a customer who ticked the box gets the review request 30 minutes after the owner marks the job Done
  *               (in the inbox, or by texting "done" / "done Sarah" to the Twilio number from his cell, see ownerText_)
  * Customers' replies to the Twilio number are forwarded to the owner. Twilio handles STOP / HELP itself.
  * "Reply STOP to opt out" is only added to the first text each customer gets from a business (see sendSms_).
@@ -1241,7 +1241,7 @@ function overlaps_(s, client, busy) {
  */
 const TWILIO_HOOKS = ['voice', 'voice_done', 'recording', 'sms_in'];
 const TEXT_FEATURES = ['alerts', 'confirm', 'missed', 'incomplete', 'review'];
-const REVIEW_DELAY_HOURS = 2;
+const REVIEW_DELAY_HOURS = 0.5;   // 30 minutes after the job is marked Done (sent on the next 15-minute check)
 const MISSED_REPEAT_HOURS = 12;   // the same caller gets the missed-call text at most once in this window
 const DEFAULT_MISSED = 'Hi, this is {business}. Sorry we missed your call! We’ll call you back soon. Want a price now? Get one here: {link}  (Reply STOP to opt out.)';
 const DEFAULT_REVIEW = 'Hi {first}, thanks for choosing {business}! If you were happy with the work, would you leave us a quick Google review? It really helps: {link}  (Reply STOP to opt out.)';
@@ -1414,7 +1414,7 @@ function ownerText_(client, p, body) {
     if (!setStatus_(client, { id: b.id, status: 'Done' }).ok) return say('Something went wrong marking that done. Try again in a minute.');
     if (b.smsOk !== 'Yes') return say('Got it, ' + first(b) + ' is marked done. They didn\'t OK texts, so I won\'t send a review request.');
     const sendHour = Number(Utilities.formatDate(new Date(Date.now() + REVIEW_DELAY_HOURS * 3600000), TZ, 'H'));   // texts go out 9 AM to 8 PM
-    say('Got it! I\'ll text ' + first(b) + ' for a review ' + (sendHour >= 9 && sendHour < 20 ? 'in about ' + REVIEW_DELAY_HOURS + ' hours.' : 'in the morning.'));
+    say('Got it! I\'ll text ' + first(b) + ' for a review ' + (sendHour >= 9 && sendHour < 20 ? 'in about ' + (REVIEW_DELAY_HOURS < 1 ? Math.round(REVIEW_DELAY_HOURS * 60) + ' minutes.' : REVIEW_DELAY_HOURS + (REVIEW_DELAY_HOURS === 1 ? ' hour.' : ' hours.')) : 'in the morning.'));
   });
 }
 

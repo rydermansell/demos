@@ -200,7 +200,7 @@ Five texting features, all **off** until Twilio is set up and approved. Nothing 
 | `confirm` | The customer gets a text when they book online ("You're booked with ABC Fence for Tue, Nov 18 at 2:00 PM…"), when the owner moves or cancels the visit, and a reminder the evening before. Jobs added with **+ New Job** get it when the owner ticks **OK to text them** (which also allows the review text). |
 | `missed` | Unanswered calls forward from the owner's phone to the client's Twilio number. The caller immediately gets a text with the quote link (at most once per 12 hours per caller), hears a short greeting, and can leave a voicemail. The voicemail is emailed to the owner as an audio file. |
 | `incomplete` | A customer who checked **"Text me about my quote"** and stopped before booking gets the owner's follow-up message (`followupText`) once, 30+ minutes later, with a fresh "pick up where you left off" link. The inbox shows "Auto-texted". |
-| `review` | A customer who checked the box gets a review request 2 hours after the owner marks the job **Done** (`reviewText`, or the default; uses `reviewUrl`). |
+| `review` | A customer who checked the box gets a review request 30 minutes after the owner marks the job **Done** (`reviewText`, or the default; uses `reviewUrl`). |
 
 Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern. Replies to the business number are forwarded to the owner (email, plus a text if `alerts` is on). Twilio handles STOP / HELP itself. If Twilio reports a customer unsubscribed, their lead is marked Don't contact. Every text is logged on the **Texts** tab (last 4 digits of the number only).
 

@@ -104,11 +104,11 @@ const b3=book(E,{phone:'(865) 555-0501',slotStart:E.get({action:'slots',client:'
 E.sent.length=0;
 ok(E.post({action:'status',token:T,id:b2.id,status:'Done'}).ok && E.post({action:'status',token:T,id:b3.id,status:'Done'}).ok,'jobs marked Done');
 E.ctx.runAutoTexts();
-ok(E.sent.length===0,'right after Done: review text waits 2 hours');
+ok(E.sent.length===0,'right after Done: review text waits 30 minutes');
 const B=E.sheets.Bookings, iD=B[0].indexOf('doneAt'); B.slice(1).forEach(r=>{ if(r[iD]) r[iD]=new Date(realNow()-3*3600000).toISOString(); });
 E.ctx.runAutoTexts();
 const rv=E.sent.find(s=>s.To==='+18655550500');
-ok(rv && /Hi Pat, thanks for choosing ABC-FENCE/.test(rv.Body) && /google\.com\/search\?q=ABC-FENCE/.test(rv.Body),'review text after 2 hours (falls back to Google search link)');
+ok(rv && /Hi Pat, thanks for choosing ABC-FENCE/.test(rv.Body) && /google\.com\/search\?q=ABC-FENCE/.test(rv.Body),'review text after the wait (falls back to Google search link)');
 ok(!E.sent.some(s=>s.To==='+18655550501'),'no box ticked: no review text');
 E.ctx.runAutoTexts(); ok(E.sent.filter(s=>s.To==='+18655550500').length===1,'review text sent once');
 
@@ -153,7 +153,7 @@ const s1=mk('Sarah Cole','(865) 555-0211',0,true);
 let o=inTxt('+18655550211','done Sarah');
 ok(stat(s1.id).s!=='Done' && o.some(m=>m.To===OWN&&/^Text from/.test(m.Body)),'a customer texting done: not a command, forwarded as usual');
 o=inTxt(OWN,'Done sarah!');
-ok(stat(s1.id).s==='Done' && stat(s1.id).d && o.length===1 && o[0].To===OWN && /text Sarah for a review in about 2 hours/.test(o[0].Body),'done Sarah: marked Done, owner gets a confirmation');
+ok(stat(s1.id).s==='Done' && stat(s1.id).d && o.length===1 && o[0].To===OWN && /text Sarah for a review in about 30 minutes/.test(o[0].Body),'done Sarah: marked Done, owner gets a confirmation');
 ok(/already marked done/.test(inTxt(OWN,'done sarah')[0].Body),'done twice: says already done');
 const s2=mk('Sarah Dunn','(865) 555-0212',1,true), s3=mk('Bo Reed','(865) 555-0213',2,false);
 ok(/^Which one\?/.test(inTxt(OWN,'done')[0].Body) && /Sarah Dunn \(0212\), Bo Reed \(0213\)/.test(E.sent[0].Body) && stat(s2.id).s!=='Done','several open: asks which one, marks nothing');
