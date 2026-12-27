@@ -1539,6 +1539,7 @@ function reviewTexts_(client) {
 
 /* ---------- editor helpers ---------- */
 
+const LIVE_EXEC = 'https://script.google.com/macros/s/AKfycbww8DaHkg0HBFO2qj8nyTtBNJ5dvN88JHFE4XZw2IWC4CAggCfk7-50oCYd2MLJjKm1rA/exec';
 /**
  * Run once after adding TWILIO_SID and TWILIO_TOKEN in Project Settings > Script properties.
  * Makes the webhook key, then logs the two links to paste into each client's Twilio number
@@ -1549,7 +1550,7 @@ function textingSetup() {
   if (!p.getProperty('TWILIO_HOOK_KEY')) p.setProperty('TWILIO_HOOK_KEY', randToken_());
   if (!p.getProperty('TEXTING')) p.setProperty('TEXTING', 'off');
   ensureSheet_(sheet_(), 'Texts', TEXT_COLS);
-  const key = p.getProperty('TWILIO_HOOK_KEY'), base = p.getProperty('LIVE_URL') || 'https://script.google.com/macros/s/AKfycbww8DaHkg0HBFO2qj8nyTtBNJ5dvN88JHFE4XZw2IWC4CAggCfk7-50oCYd2MLJjKm1rA/exec'; // the live web app (getUrl() gives the editor-only /dev link when run here)
+  const key = p.getProperty('TWILIO_HOOK_KEY'), base = p.getProperty('LIVE_URL') || LIVE_EXEC; // the live web app (getUrl() gives the editor-only /dev link when run here)
   const rows = sheet_().getSheetByName('Clients').getDataRange().getValues(), H = rows[0], out = [];
   for (let r = 1; r < rows.length; r++) {
     const c = rowObj_(H, rows[r]); if (!isOn_(c.active)) continue;
@@ -1557,6 +1558,29 @@ function textingSetup() {
     out.push(c.name + (c.smsNumber ? ' (' + c.smsNumber + ')' : ' (no smsNumber yet)') + '\n  A call comes in (Webhook, HTTP POST):    ' + base + '?action=voice' + q + '\n  A message comes in (Webhook, HTTP POST): ' + base + '?action=sms_in' + q);
   }
   Logger.log('Texting is ' + (p.getProperty('TEXTING') || 'off') + (p.getProperty('TEXT_TEST_TO') ? ', test mode: every text goes to ' + p.getProperty('TEXT_TEST_TO') : '') + '.\n\n' + out.join('\n\n'));
+}
+
+/**
+ * Points each active client's Twilio number at this backend (calls and messages), so nothing has to be pasted into Twilio.
+ * Run from the editor. Only changes a link that is different, and logs Twilio's own reason if it refuses. Never logs the links.
+ */
+function connectNumbers() {
+  const p = PropertiesService.getScriptProperties(), sid = p.getProperty('TWILIO_SID'), token = p.getProperty('TWILIO_TOKEN'), key = p.getProperty('TWILIO_HOOK_KEY');
+  if (!sid || !token || !key) throw new Error('Add TWILIO_SID and TWILIO_TOKEN, then run textingSetup() first.');
+  const live = p.getProperty('LIVE_URL') || LIVE_EXEC, api = 'https://api.twilio.com/2010-04-01/Accounts/' + sid + '/IncomingPhoneNumbers';
+  const call = (url, o) => { const r = UrlFetchApp.fetch(url, Object.assign({ muteHttpExceptions: true, headers: { Authorization: 'Basic ' + Utilities.base64Encode(sid + ':' + token) } }, o || {})); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (err) {} return { code: r.getResponseCode(), j: j }; };
+  const rows = sheet_().getSheetByName('Clients').getDataRange().getValues(), H = rows[0];
+  for (let r = 1; r < rows.length; r++) {
+    const c = rowObj_(H, rows[r]), num = e164_(c.smsNumber); if (!isOn_(c.active) || !num) continue;
+    const found = call(api + '.json?PhoneNumber=' + encodeURIComponent(num)), n = (found.j.incoming_phone_numbers || [])[0];
+    if (!n) { Logger.log(c.name + ': number not found in Twilio (' + found.code + (found.j.message ? ', ' + found.j.message : '') + ')'); continue; }
+    const link = a => live + '?action=' + a + '&client=' + encodeURIComponent(c.id) + '&k=' + key, set = {};
+    if (n.voice_url !== link('voice') || n.voice_method !== 'POST') { set.VoiceUrl = link('voice'); set.VoiceMethod = 'POST'; }
+    if (n.sms_url !== link('sms_in') || n.sms_method !== 'POST') { set.SmsUrl = link('sms_in'); set.SmsMethod = 'POST'; }
+    if (!Object.keys(set).length) { Logger.log(c.name + ': already connected'); continue; }
+    const res = call(api + '/' + n.sid + '.json', { method: 'post', payload: set });
+    Logger.log(c.name + ': ' + (res.code < 300 && (!set.VoiceUrl || res.j.voice_url === set.VoiceUrl) ? 'connected (' + Object.keys(set).filter(k => /Url$/.test(k)).join(', ') + ')' : 'Twilio said no (' + res.code + '): ' + (res.j.message || '') + (n.trunk_sid ? ' [number is on a trunk]' : '') + (n.voice_application_sid ? ' [number uses a voice app]' : '')));
+  }
 }
 
 /** Sends one test text from a client's number. Set the id below, then Run. */
