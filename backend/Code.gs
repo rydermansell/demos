@@ -565,8 +565,14 @@ function openPhotos_(bookingId, ids) {
 function photosSent_(open, sid) {
   if (!open.ids.length || !smsCfg_()) return;
   const p = PropertiesService.getScriptProperties();
-  if (sid && open.urls.length) p.setProperty(open.key, JSON.stringify({ ids: open.ids, t: Date.now(), sid: sid }));
-  else if (lockPhotos_(open.ids)) p.deleteProperty(open.key);   // nothing went out: lock them right away
+  if (sid && open.urls.length) p.setProperty(open.key, JSON.stringify({ ids: open.ids, t: Date.now(), sid: sid, trash: open.trash }));
+  else if (lockPhotos_(open.ids) && (!open.trash || trashFiles_(open.ids))) p.deleteProperty(open.key);   // nothing went out: lock them right away
+}
+/** Puts temporary files (voicemail copies) in the trash. True when every one is gone. */
+function trashFiles_(ids) {
+  let ok = true;
+  ids.forEach(id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (err) { if (!/not found|no item with the given id/i.test(String(err))) ok = false; console.error(err); } });
+  return ok;
 }
 /** Makes the files private again. True when every one is locked (or gone). */
 function lockPhotos_(ids) {
@@ -581,10 +587,10 @@ function closePhotos_() {
     const age = (now - Number(o.t || 0)) / 60000;
     if (!o.locked) {
       if (age < PHOTO_OPEN_MINUTES || !lockPhotos_(o.ids || [])) return;   // not yet, or a file would not lock: try again next time
-      o.locked = true; if (!o.sid) { p.deleteProperty(k); return; }
+      o.locked = true; if (!o.sid) { if (!o.trash || trashFiles_(o.ids || [])) p.deleteProperty(k); return; }
       p.setProperty(k, JSON.stringify(o));
     }
-    if (age >= TWILIO_MEDIA_MINUTES && (deleteTwilioMedia_(o.sid) || age > 2 * 1440)) p.deleteProperty(k);
+    if (age >= TWILIO_MEDIA_MINUTES && (deleteTwilioMedia_(o.sid) || age > 2 * 1440) && (!o.trash || trashFiles_(o.ids || []))) p.deleteProperty(k);
   });
 }
 /** Deletes the pictures Twilio stored with one message. True when none are left. */
@@ -1430,7 +1436,31 @@ function missedCall_(client, p) {
     ' recordingStatusCallback="' + esc_(hookUrl_('recording', client, { from: caller || String(p.From || '') })) + '" recordingStatusCallbackEvent="completed"/>');
 }
 
-/** Voicemail finished: email it to the owner as an audio file (and a heads-up text if alerts are on). */
+/**
+ * Voicemail text to the owner: who called and how long, then the recording itself in a second text he can play.
+ * Same rules as photos: a temporary Drive copy is open by link only for the send, then closePhotos_ locks it, deletes Twilio's copy and trashes the file.
+ */
+const VOICEMAIL_TEXT_BYTES = 1000000;   // carriers often refuse bigger attachments; 2 minutes is about half this
+function voicemailText_(client, from, len, audio) {
+  sendSms_(client, client.ownerCell, 'Voicemail from ' + from + ' (' + len + ')', 'alert');
+  let res = { ok: false }, open = null;
+  try {
+    if (audio && audio.getBytes().length <= VOICEMAIL_TEXT_BYTES) {
+      const id = tempFolder_().createFile(audio).getId();
+      open = { key: 'photos_vm-' + id, ids: [id], urls: [], trash: true };
+      PropertiesService.getScriptProperties().setProperty(open.key, JSON.stringify({ ids: open.ids, t: Date.now(), trash: true }));   // before it is opened
+      DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const url = 'https://drive.google.com/uc?export=download&id=' + id, t = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (t.getResponseCode() === 200 && /^audio\//i.test(String(t.getHeaders()['Content-Type'] || ''))) { open.urls.push(url); res = sendSms_(client, client.ownerCell, 'Tap to listen', 'voicemail', open.urls); }
+    }
+  } catch (err) { console.error(err); }
+  if (open) photosSent_(open, res.ok ? res.sid : '');
+  if (!res.ok) sendSms_(client, client.ownerCell, 'The recording is in your email.', 'alert');
+  return res;
+}
+function tempFolder_() { const n = 'PriceWink temporary', f = DriveApp.getFoldersByName(n); return f.hasNext() ? f.next() : DriveApp.createFolder(n); }
+
+/** Voicemail finished: email it to the owner as an audio file, and text it too if alerts are on. */
 function voicemail_(client, p) {
   if (!p.RecordingUrl || Number(p.RecordingDuration || 0) < 2) return;
   const cfg = smsCfg_(), from = prettyPhone_(p.from), secs = Number(p.RecordingDuration || 0), len = Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2);
@@ -1448,7 +1478,7 @@ function voicemail_(client, p) {
     if (audio) o.attachments = [audio];
     sendMail_(o);
   }
-  if (textOn_(client, 'alerts') && client.ownerCell) sendSms_(client, client.ownerCell, 'Voicemail from ' + from + ' (' + len + '). It’s in your email. Call back: ' + from, 'alert');
+  if (textOn_(client, 'alerts') && client.ownerCell) voicemailText_(client, from, len, audio);
 }
 
 /** A customer texted the business number (usually replying to one of our texts): pass it on to the owner. */

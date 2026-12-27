@@ -221,5 +221,29 @@ ok(qr('(865) 555-0999')==='rj@getpricewink.com'&&vmail('+18655550999')==='rj@get
 ok(qr('(865) 555-0300')==='owner@abc.com'&&vmail('+18655550300')==='owner@abc.com','real customer during test mode: owner still gets the emails');
 E=env(ON); E.addClient('abc-fence','owner@abc.com',ABC); ok(qr('(865) 555-0999')==='owner@abc.com','test mode off: always the owner');
 
+// --- voicemail recording in the text
+{
+  const venv=(o={})=>{ const E=env(ON), files={}; let n=0; E.files=files; E.calls=[]; E.o=o; const base=E.ctx.UrlFetchApp.fetch;
+    const fld={createFile:()=>{ const id='V'+(++n); files[id]={open:false,was:0,trashed:false}; return {getId:()=>id}; }};
+    E.ctx.DriveApp={Access:{ANYONE_WITH_LINK:'any',PRIVATE:'priv'},Permission:{VIEW:'v',NONE:'n'},getFoldersByName:()=>({hasNext:()=>true,next:()=>fld}),createFolder:()=>fld,
+      getFileById:id=>({setSharing:a=>{ files[id].open=a==='any'; if(files[id].open) files[id].was++; },setTrashed:v=>{ files[id].trashed=v; }})};
+    E.ctx.UrlFetchApp={fetch:(u,q)=>{ q=q||{}; E.calls.push((q.method||'get')+' '+u);
+      const d=u.match(/^https:\/\/drive\.google\.com\/uc\?export=download&id=(V\d+)$/); if(d) return {getResponseCode:()=>files[d[1]].open?200:403,getHeaders:()=>({'Content-Type':E.o.html?'text/html':'audio/mpeg'})};
+      if(/\.mp3$/.test(u)) return {getResponseCode:()=>200,getBlob:()=>({setName(){return this;},getBytes:()=>({length:E.o.big?2e6:9e4})})};
+      if(/\/Media\.json$/.test(u)) return {getResponseCode:()=>200,getContentText:()=>'{"media_list":[{"sid":"ME1"}]}'};
+      if(/\/Media\/ME1\.json$/.test(u)) return {getResponseCode:()=>204,getContentText:()=>''};
+      if(/Messages\.json$/.test(u)&&typeof q.payload==='string'){ const f=new URLSearchParams(q.payload), m=f.getAll('MediaUrl'); E.sent.push({To:f.get('To'),Body:f.get('Body'),media:m}); return {getResponseCode:()=>E.o.refuse?400:201,getContentText:()=>'{"sid":"MM1"}'}; }
+      return base(u,q); }};
+    E.addClient('abc-fence','owner@abc.com',ABC);
+    E.hook({action:'recording',client:'abc-fence',k:'hk',from:'+18655550300',RecordingUrl:'https://api.twilio.com/rec/RE1',RecordingDuration:'23'}); return E; };
+  const key=E=>Object.keys(E.P.getProperties()).find(k=>/^photos_vm-/.test(k)), now0=Date.now, later=(E,m)=>{ Date.now=()=>now0()+m*60000; try { E.ctx.closePhotos_(); } finally { Date.now=now0; } };
+  let V=venv();
+  ok(V.sent.length===2&&V.sent[0].Body==='Voicemail from (865) 555-0300 (0:23)'&&!V.sent[0].media&&V.sent[1].Body==='Tap to listen'&&V.sent[1].media.length===1&&V.sent.every(s=>s.To==='+18655550101'),'voicemail: number in one text, recording in the next, both to the owner');
+  ok(V.mail.some(m=>/Voicemail from/.test(m.subject)&&m.attachments.length===1),'voicemail still emailed too');
+  ok(V.files.V1.open&&key(V),'recording open while Twilio fetches it, and noted for closing');
+  later(V,3); ok(!V.files.V1.open&&!V.files.V1.trashed&&key(V),'3 min: locked');
+  later(V,12); ok(V.files.V1.trashed&&!key(V)&&V.calls.some(c=>/^delete .*ME1/.test(c)),'12 min: Twilio copy deleted, temporary file trashed');
+  for(const [o,n] of [[{html:true},'link not playable'],[{big:true},'too big'],[{refuse:true},'Twilio refuses']]){ V=venv(o); ok(V.sent[V.sent.length-1].Body==='The recording is in your email.'&&!key(V)&&Object.values(V.files).every(f=>!f.open&&f.trashed),n+': points to the email, nothing left open'); }
+}
 console.log(fails?fails+' FAILED':'ALL PASSED');
 if(fails) process.exit(1);
