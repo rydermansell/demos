@@ -18,7 +18,7 @@
  * Owner texts to the business number: "pause 0123" (stop the assistant for one customer), "assistant off", "assistant on".
  */
 
-const ASSISTANT_COLS = ['id', 'on', 'trade', 'services', 'towns', 'wontTake', 'facts', 'ask', 'callback', 'nights', 'timezone'];
+const ASSISTANT_COLS = ['id', 'on', 'trade', 'services', 'towns', 'wontTake', 'facts', 'ask', 'callback', 'nights', 'timezone', 'giveNumber'];   // giveNumber: a number to hand out when someone asks for the owner; blank keeps it private
 const CHAT_COLS = ['id', 'client', 'phone', 'name', 'status', 'source', 'created', 'updated', 'seq', 'turns', 'nudges', 'info', 'messages', 'photos'];
 // Chat status: Held (waiting for morning) -> Asking (assistant is talking) -> Owner (handed over) | Closed (not a fit) | Quiet (stopped answering) | Stopped (opted out)
 const AI_MODEL_DEFAULT = 'claude-haiku-5-5';
@@ -48,7 +48,7 @@ const AI_SCHEMA = { type: 'object', additionalProperties: false,
   required: ['reply', 'status', 'job', 'town', 'timing', 'details', 'name', 'owner_note'],
   properties: {
     reply: { type: 'string', description: 'The text to send the customer' },
-    status: { type: 'string', enum: ['asking', 'ready', 'owner', 'not_a_fit'] },
+    status: { type: 'string', enum: ['asking', 'ready', 'person', 'owner', 'not_a_fit'] },
     job: { type: 'string' }, town: { type: 'string' }, timing: { type: 'string' }, details: { type: 'string' }, name: { type: 'string' },
     owner_note: { type: 'string', description: 'Anything the owner must know or answer, or an empty string' }
   } };
@@ -83,7 +83,8 @@ function aiPrompt_(p, info, photoCount, now) {
     '\nSTATUS\n' +
     '- asking: you still need something and are asking for it.\n' +
     '- ready: ' + owner + ' has enough to quote. You need at least the job, the town and the timing' + (t.photo ? ', plus a photo unless they can\'t send one or it wouldn\'t help' : '') + '. In the reply, thank them and say ' + owner + ' will text them' + (p.callback ? ' (' + String(p.callback).trim() + ')' : ' soon') + '. Don\'t ask anything else.\n' +
-    '- owner: a person is needed now. Use it if they ask for a person or a call, are upset, have an urgent or unsafe problem, are asking about a job already booked or done, or want something you can\'t handle. Tell them ' + owner + ' will get back to them. If someone could be in danger, tell them to call 911 first.\n' +
+    '- person: they want to talk to, text or call ' + owner + ' or a real person, or ask for a number. Do it the first time they ask, even if details are missing, and don\'t ask another question. Say something like "For sure, ' + owner + ' will text you directly from their own phone' + (p.callback ? ', usually ' + String(p.callback).trim() : ' as soon as they can') + '." ' + (p.giveNumber ? 'Tell them they can also reach ' + owner + ' at ' + String(p.giveNumber).trim() + '.' : 'You don\'t have ' + owner + '\'s personal number. If they ask for it, say you can\'t give it out here but ' + owner + ' has theirs and will reach out.') + '\n' +
+    '- owner: a person is needed for another reason. Use it if they are upset, have an urgent or unsafe problem, are asking about a job already booked or done, or want something you can\'t handle. Tell them ' + owner + ' will get back to them. If someone could be in danger, tell them to call 911 first.\n' +
     '- not_a_fit: wrong number, spam, selling something, not interested anymore, clearly outside the area, or something the business does not take. Be polite and brief. If only part of the job is something the business doesn\'t take, say so and keep going with the rest.\n' +
     '\nIn job, town, timing, details and name, put everything known so far, including what was already known. Use an empty string for what you don\'t know.';
 }
@@ -107,19 +108,24 @@ function aiRead_(text) {
   const o = JSON.parse(s.slice(a, b + 1)), out = {};
   ['job', 'town', 'timing', 'details', 'name', 'owner_note'].forEach(k => out[k] = String(o[k] == null ? '' : o[k]).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 300));
   out.reply = String(o.reply || '').replace(/\s+/g, ' ').trim(); out.status = o.status;
-  if (!out.reply || ['asking', 'ready', 'owner', 'not_a_fit'].indexOf(out.status) < 0) throw new Error('unusable answer');
+  if (!out.reply || ['asking', 'ready', 'person', 'owner', 'not_a_fit'].indexOf(out.status) < 0) throw new Error('unusable answer');
   return out;
 }
 const AI_PRICE_RE = /[$€£]\s*\d|\b\d[\d,.]*\s*(?:dollars?|bucks|usd)\b|\b(?:costs?|price is|charge|run you|runs?)\s+(?:about |around |roughly |only |just )?\d/i;
 const AI_LINK_RE = /https?:|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|us|info|biz)\b/i;
+const AI_PHONE_RE = /(?:\+?1[\s.-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}\b/g;
+function aiDigits_(s) { return String(s || '').replace(/\D/g, '').slice(-10); }
 /** Last check in code: the rules that matter most don't depend on the AI following them. */
 function aiGuard_(p, ans) {
   const owner = aiOwner_(p); let blocked = '';
   if (AI_PRICE_RE.test(ans.reply)) blocked = 'price'; else if (AI_LINK_RE.test(ans.reply)) blocked = 'link';
-  if (blocked) ans.reply = ans.status === 'asking'
+  else if ((ans.reply.match(AI_PHONE_RE) || []).some(n => [aiDigits_(p.phone), aiDigits_(p.giveNumber)].indexOf(aiDigits_(n)) < 0)) blocked = 'number';   // never a number it wasn't given
+  if (blocked) ans.reply = ans.status === 'person' ? 'For sure. ' + aiCap_(owner) + ' has your number and will text you directly.'
+    : ans.status === 'asking'
     ? aiCap_(owner) + ' sets the prices and will text you one after looking at the details. Anything else you can tell me about the job?'
     : 'Thanks! ' + aiCap_(owner) + ' will look at the details and text you soon.';
   if (ans.reply.length > 320) { const cut = ans.reply.slice(0, 320), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); ans.reply = end > 80 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')); }
+  if (ans.status === 'person' && aiDigits_(p.giveNumber) && aiDigits_(ans.reply).length < 10) ans.reply += ' You can also reach ' + owner + ' at ' + String(p.giveNumber).trim() + '.';
   ans.blocked = blocked; return ans;
 }
 function aiFallback_(p) { return 'Thanks! ' + aiCap_(aiOwner_(p)) + ' will take a look and text you back soon.'; }
@@ -159,7 +165,7 @@ function aiProfile_(client) {
 }
 function aiMerge_(client, a) {
   return { business: String(client.name || ''), owner: String(client.ownerName || '').trim(), phone: String(client.phone || ''), trade: a.trade, services: a.services, towns: a.towns, wontTake: a.wontTake,
-    facts: a.facts, ask: a.ask, callback: a.callback, nights: isOn_(a.nights), tz: String(a.timezone || '').trim() || TZ };
+    facts: a.facts, ask: a.ask, giveNumber: String(a.giveNumber || '').trim(), callback: a.callback, nights: isOn_(a.nights), tz: String(a.timezone || '').trim() || TZ };
 }
 function aiHourOk_(p) { const h = Number(Utilities.formatDate(new Date(), p.tz, 'H')); return h >= AI_FIRST_HOUR && h < AI_LAST_HOUR; }
 
@@ -288,7 +294,7 @@ function aiReply_(client, p, body) {
     if (res.ok) c.messages.push({ r: 'a', t: reply });
     c.turns++; c.nudges = 0;
     c.status = res.error === 'opted_out' ? 'Stopped' : !ans ? 'Owner' : ans.status === 'asking' ? 'Asking' : ans.status === 'not_a_fit' ? 'Closed' : 'Owner';
-    if (c.status === 'Owner') why = why || (ans.status === 'ready' ? 'Ready to quote' : 'Needs you');
+    if (c.status === 'Owner') why = why || (ans.status === 'ready' ? 'Ready to quote' : ans.status === 'person' ? 'Wants to talk to you, text them' : 'Needs you');
     if (c.status === 'Closed') why = 'Not a fit';
     saveChat_(c);
   });

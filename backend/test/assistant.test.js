@@ -85,6 +85,13 @@ E=env(); E.text('do you take hot tubs?'); ok(E.ai.length===1&&E.chat().source===
 E=env(); E.form({photos:['x'],smsOk:false}); E.text('running late'); ok(!E.ai.length&&/Text from Pat Smith .*running late/.test(E.owner().pop().Body),'someone with a request already: goes to the owner');
 E=env(); E.answer=()=>({reply:'Sorry, we don\'t cover that area.',status:'not_a_fit',job:'Couch',town:'Miami',timing:'',details:'',name:'',owner_note:''}); E.text('miami couch'); ok(E.chat().status==='Closed'&&!E.owner().length&&E.mail.some(m=>/Not a fit/.test(m.subject)),'not a fit: email only, no text to the owner');
 
+// --- wants the owner directly
+const P=(r)=>()=>({reply:r,status:'person',job:'Couch',town:'',timing:'',details:'',name:'',owner_note:''});
+E=env(); E.form(); E.answer=P('For sure, Luke will text you directly.'); E.text('can i just text luke'); ok(E.chat().status==='Owner'&&/Luke will text you directly\.$/.test(E.cust().pop().Body)&&/^Wants to talk to you, text them: Pat[^]*\(904\) 555-0200$/.test(E.owner().pop().Body),'asks for the owner: handed over at once, owner gets their number');
+E=env(); E.form(); E.answer=P('Sure, call him at 904-555-0101'); E.text('whats his number'); ok(!E.cust().some(s=>/555-0101/.test(s.Body))&&/will text you directly/.test(E.cust().pop().Body),'the owner\'s cell is never given out when private');
+E=env(ON,{},{giveNumber:'904-555-0101'}); E.form(); E.answer=P('For sure, Luke will text you.'); E.text('whats his number'); ok(/reach Luke at 904-555-0101\.$/.test(E.cust().pop().Body),'given out when the client allows it');
+E=env(); E.form(); E.answer=()=>({...P('Our office is (904) 555-0199. What town?')(),status:'asking'}); E.text('office number?'); ok(/555-0199/.test(E.cust().pop().Body),'the public business number is fine');
+
 // --- Facebook leads
 E=env(); let r=E.lead(); ok(r.texting&&/What|picture/.test(E.cust()[0].Body)&&/New Facebook lead/.test(E.owner()[0].Body),'Facebook lead: customer texted, owner told');
 E=env(); r=E.lead({consent:''}); ok(!r.texting&&!E.cust().length&&/reach out to them/.test(E.owner()[0].Body),'no consent: customer is not texted, owner still told');

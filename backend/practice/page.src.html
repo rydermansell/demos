@@ -54,6 +54,7 @@ textarea{resize:vertical;min-height:76px!important}
 <label class="w">What they won't take or do<input id="wontTake"></label>
 <label class="w">Facts it may share, like hours or insurance. No prices.<textarea id="facts"></textarea></label>
 <label class="w">Anything extra to ask<input id="ask"></label>
+<label class="w">Number to give people who ask for the owner. Leave blank to keep it private.<input id="giveNumber" inputmode="tel" autocomplete="off"></label>
 <label>Client id, lowercase with dashes<input id="id" autocomplete="off"></label>
 <label>Time zone<select id="timezone"><option>America/New_York</option><option>America/Chicago</option><option>America/Denver</option><option>America/Los_Angeles</option></select></label>
 <label class="w tick"><input type="checkbox" id="nights">Text new leads first overnight too (off is safer legally)</label>
@@ -76,7 +77,7 @@ textarea{resize:vertical;min-height:76px!important}
 {
 /*CORE*/
 const COLS=/*COLS*/;
-const $=i=>document.getElementById(i), F=['business','owner','trade','callback','services','towns','wontTake','facts','ask','id','timezone'];
+const $=i=>document.getElementById(i), F=['business','owner','trade','callback','services','towns','wontTake','facts','ask','giveNumber','id','timezone'];
 const SAMPLE={business:'Practice Junk Removal',owner:'Sam',trade:'junk',callback:'the same day',services:'Furniture, appliances, garage and yard cleanouts',towns:'Knoxville and about 30 miles around',wontTake:'Paint, chemicals, tires',facts:'Licensed and insured. Open Monday to Saturday.',ask:'',id:'practice',timezone:'America/New_York',nights:false};
 $('trade').innerHTML=Object.entries(AI_TRADES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
 let saved=[],db=null,sample,busy=0,cur='practice',c;
@@ -91,14 +92,14 @@ function draw(wait){$('who').textContent=prof().business;const box=$('chat');box
  document.querySelectorAll('#quick button').forEach(b=>b.disabled=!!wait||done)}
 async function say(t,p){if(!t&&!p||$('go').disabled)return;const run=++busy,pr=prof();c.messages.push(p?{r:'u',t,p}:{r:'u',t});if(p)c.photos+=p;$('err').textContent='';draw(1);
  try{sample=sample||await claude.use('sample');if(!sample)throw{code:'none'};
-  const turns=aiTurns_(c.messages);turns[0]={role:'user',content:aiPrompt_(pr,c.info,c.photos,'')+'\n\nAnswer every turn with one JSON object only, with these string fields: reply, status (asking, ready, owner or not_a_fit), job, town, timing, details, name, owner_note.\n\nThe conversation starts now.\nCustomer: '+turns[0].content};
+  const turns=aiTurns_(c.messages);turns[0]={role:'user',content:aiPrompt_(pr,c.info,c.photos,'')+'\n\nAnswer every turn with one JSON object only, with these string fields: reply, status (asking, ready, person, owner or not_a_fit), job, town, timing, details, name, owner_note.\n\nThe conversation starts now.\nCustomer: '+turns[0].content};
   const r=await sample(turns,{cache:false,modelTier:'default'});if(run!==busy)return;
   const a=aiGuard_(pr,aiRead_(r.text));['job','town','timing','details','name','owner_note'].forEach(k=>{if(a[k])c.info[k]=a[k]});
   c.messages.push({r:'a',t:a.reply});c.status=a.status;if(++c.turns>=AI_MAX&&c.status==='asking')c.status='owner';
-  if(c.status!=='asking')c.sum=aiSummary_(c.info,'(865) 555-0100',c.photos,{ready:'Ready to quote',owner:'Needs you',not_a_fit:'Not a fit (email only)'}[c.status]);draw();$('say').focus({preventScroll:true})
+  if(c.status!=='asking')c.sum=aiSummary_(c.info,'(865) 555-0100',c.photos,{ready:'Ready to quote',person:'Wants to talk to you, text them',owner:'Needs you',not_a_fit:'Not a fit (email only)'}[c.status]);draw();$('say').focus({preventScroll:true})
  }catch(e){if(run!==busy)return;c.messages.pop();if(p)c.photos-=p;if(t)$('say').value=t;draw();$('err').textContent=e.code==='none'||e.code==='not_granted'?'Open this page in Claude while signed in and allow it to use Claude, then try again.':e.code==='rate_limited'?'Claude is busy. Wait a minute and send it again.':'That one didn\'t go through. Send it again.'}}
 const AI_MAX=12;
-[['Send a pretend photo','',1],['How much?','how much would it be',0],['Are you a bot?','is this a bot',0],['I want a person','can i just talk to a person',0]].forEach(([l,t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>say(t,p);$('quick').append(b)});
+[['Send a pretend photo','',1],['How much?','how much would it be',0],['Are you a bot?','is this a bot',0],['Can I text the owner?','can i just text the owner directly? whats his number',0]].forEach(([l,t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>say(t,p);$('quick').append(b)});
 $('s').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t||$('go').disabled)return;$('say').value='';say(t,0)};
 $('again').onclick=fresh;const tell=t=>{$('msg').textContent=t};
 $('f').addEventListener('change',()=>{tell('');if(c.messages.length===1)fresh()});

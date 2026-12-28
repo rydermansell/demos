@@ -228,6 +228,7 @@ To pause everything at once: `TEXTING` = `off`. To pause one client: clear their
 - Starts from: website quote requests with no photo (only if they ticked the text box), anyone who texts the number (including replies to a missed-call text), and Facebook lead forms.
 - Asks one thing at a time, in the way set by the client's `trade`. Then the owner gets a text with the photos and an email with the whole conversation. After that it stays quiet and forwards their texts.
 - Never gives a price or a link (checked in code, not only in the AI's instructions), never promises a time, says it's automated if asked, hands over when someone wants a person or is upset.
+- If someone asks for the owner, it hands over right away: they're told the owner will text them directly, and the owner gets their number. The owner's cell stays private unless `giveNumber` is filled in on the Assistants tab.
 - Two follow-ups at most (3 hours, then the next day). First texts and follow-ups only 8 AM to 8 PM the client's time, unless `nights` is TRUE. Check state rules before turning that on.
 - If the AI fails, the customer is told the owner will text back and the owner is told to take over.
 - Conversations and their photos are deleted after 30 quiet days.
