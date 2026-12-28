@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PriceWink text assistant</title>
+<meta name="claude:search" content="Setup and practice page for PriceWink's AI text assistant. Fill in a client's business, then text it as a customer in a phone on the page and see the summary the owner gets. Saves each client and copies their settings row for the Assistants sheet tab. White and yellow page with a phone mockup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1524);--ink:light-dark(#0E1B2E,#f3f5f8);--soft:light-dark(#4c5768,#aab6c6);--field:light-dark(#F2F2EF,#17253a);--line:light-dark(#cfd2d6,#33455f);--tag:#FFC933;--tagink:#1A1400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0;font-weight:700;letter-spacing:-.01em}h1{font-size:40px}h2{font-size:24px}p{margin:0}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--field);transition:transform .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-2px)}button:disabled{opacity:.5;cursor:default}
+.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--tag);color:var(--tagink);padding:32px 0 36px}.top p{margin-top:10px;max-width:60ch;font-size:16px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.pick button{background:#fff;color:#0E1B2E}.pick button[aria-pressed=true]{background:#0E1B2E;color:#fff}
+</style>
+<header class="top"><div class="wrap"><h1>Set up a client, then text it</h1><p>Fill in the business and play the customer in the phone. Nothing here sends a real text.</p><div class="pick" id="pick"></div></div></header>
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:48px;padding-block:36px;align-items:start}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.form h2,.form .w{grid-column:1/-1}
+label{display:block;font-weight:600}label input,label select,label textarea{display:block;width:100%;margin-top:6px;border:1px solid transparent;border-radius:10px;background:var(--field);padding:11px 12px;font-weight:400;min-height:46px}
+textarea{resize:vertical;min-height:76px!important}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.phone{border:10px solid #0E1B2E;border-radius:44px;background:light-dark(#fff,#111d2e);overflow:hidden;display:flex;flex-direction:column;height:640px}
+:root[data-theme=dark] .phone{border-color:#2b3c56}
+.who{padding:16px;text-align:center;border-bottom:1px solid var(--line);font-weight:600}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:82%;padding:9px 13px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}.a{background:var(--field);align-self:flex-start}.u{background:#1f6fe0;color:#fff;align-self:flex-end}
+.pic{width:150px;height:104px;border-radius:14px;align-self:flex-end;background:#c9b48a;flex:none}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px}.quick button{flex:none;min-height:44px;font-size:16px;font-weight:500}
+.send{display:flex;gap:8px;padding:10px 12px 16px}.send input{flex:1;border:1px solid var(--line);border-radius:22px;background:transparent;padding:0 16px;min-height:46px}
+.send button{background:#1f6fe0;color:#fff;border-radius:22px}
+.note{margin-top:12px;color:var(--soft)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:36px}h1{font-size:34px!important}}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap cols">
+<form class="form" id="f">
+<h2>The business</h2>
+<label>Business name<input id="business" autocomplete="off"></label>
+<label>Owner's first name<input id="owner" autocomplete="off"></label>
+<label>Trade<select id="trade"></select></label>
+<label>When the owner gets back to people<input id="callback" placeholder="the same day"></label>
+<label class="w">What they do<textarea id="services"></textarea></label>
+<label class="w">Towns they cover<input id="towns"></label>
+<label class="w">What they won't take or do<input id="wontTake"></label>
+<label class="w">Facts it may share, like hours or insurance. No prices.<textarea id="facts"></textarea></label>
+<label class="w">Anything extra to ask<input id="ask"></label>
+<label>Client id, lowercase with dashes<input id="id" autocomplete="off"></label>
+<label>Time zone<select id="timezone"><option>America/New_York</option><option>America/Chicago</option><option>America/Denver</option><option>America/Los_Angeles</option></select></label>
+<label class="w tick"><input type="checkbox" id="nights">Text new leads first overnight too (off is safer legally)</label>
+<div class="w row"><button class="main" id="save">Save client</button><button type="button" id="copy">Copy settings row</button><button type="button" id="del">Delete</button><span id="msg" role="status"></span></div>
+</form>
+<section aria-label="Practice phone"><div class="phone"><div class="who" id="who"></div><div class="chat" id="chat" aria-live="polite"></div><div class="quick" id="quick"></div>
+<form class="send" id="s"><input id="say" aria-label="Text as the customer" placeholder="Text as the customer" autocomplete="off"><button id="go">Send</button></form></div>
+<div class="row" style="margin-top:14px"><button id="again">Start over</button></div><p class="note" id="err" role="status"></p></section>
+</main>
+<style>.own{background:light-dark(#0E1B2E,#17253a);color:#fff;padding:40px 0}.own .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px 48px;align-items:center}.own p{margin-top:10px;color:#c9d3e0;max-width:52ch}.own pre{margin:0;background:var(--tag);color:var(--tagink);border-radius:18px;padding:18px 20px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:860px){.own .in{grid-template-columns:minmax(0,1fr)}}
+.steps{padding-block:40px}.steps ol{margin:18px 0 0;padding-left:22px;display:grid;gap:12px;max-width:75ch}</style>
+<section class="own"><div class="wrap in"><div><h2>What the owner gets</h2><p id="ownp">When the assistant has enough, this text goes to the owner's cell with the photos.</p></div><pre id="sum">Nothing yet</pre></div></section>
+<section class="wrap steps"><h2>Making a client live</h2><ol>
+<li>Register their business for texting in Twilio, with "text assistant that asks for job details" in the description. Buy their number and wait for approval.</li>
+<li>On the Clients tab, fill in smsNumber, ownerCell and ownerName, and add "alerts, assistant" to autoTexts.</li>
+<li>Press Copy settings row above, then paste it into column A of the next empty row on the Assistants tab.</li>
+<li>Put your own cell in testTo on the Clients tab. Text their number and play the customer.</li>
+<li>Run assistantCheck in the script. When it says ready, clear testTo and they're live.</li></ol></section>
+<script>
+{
+/*CORE*/
+const COLS=/*COLS*/;
+const $=i=>document.getElementById(i), F=['business','owner','trade','callback','services','towns','wontTake','facts','ask','id','timezone'];
+const SAMPLE={business:'Practice Junk Removal',owner:'Sam',trade:'junk',callback:'the same day',services:'Furniture, appliances, garage and yard cleanouts',towns:'Knoxville and about 30 miles around',wontTake:'Paint, chemicals, tires',facts:'Licensed and insured. Open Monday to Saturday.',ask:'',id:'practice',timezone:'America/New_York',nights:false};
+$('trade').innerHTML=Object.entries(AI_TRADES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
+let saved=[],db=null,sample,busy=0,cur='practice',c;
+const form=()=>Object.assign(Object.fromEntries(F.map(k=>[k,$(k).value.trim()])),{nights:$('nights').checked});
+const fill=v=>{F.forEach(k=>$(k).value=v[k]||(k==='trade'?'other':k==='timezone'?'America/New_York':''));$('nights').checked=!!v.nights};
+const prof=()=>{const p=form();p.business=p.business||'Your business';return p};
+const fresh=()=>{busy++;c={info:{},photos:0,status:'asking',turns:0,messages:[{r:'a',t:aiFirstText_(prof(),{},0)}],sum:''};$('err').textContent='';draw()};
+function draw(wait){$('who').textContent=prof().business;const box=$('chat');box.textContent='';
+ c.messages.forEach(m=>{if(m.p){const d=document.createElement('div');d.className='pic';d.setAttribute('role','img');d.setAttribute('aria-label','Pretend photo');box.append(d)}if(m.t){const d=document.createElement('div');d.className='b '+m.r;d.textContent=m.t;box.append(d)}});
+ if(wait){const d=document.createElement('div');d.className='b a';d.textContent='typing…';box.append(d)}box.scrollTop=box.scrollHeight;
+ $('sum').textContent=c.sum||'Nothing yet';const done=c.status!=='asking';$('go').disabled=!!wait||done;$('say').disabled=done;$('say').placeholder=done?'Handed to the owner':'Text as the customer';
+ document.querySelectorAll('#quick button').forEach(b=>b.disabled=!!wait||done)}
+async function say(t,p){if(!t&&!p||$('go').disabled)return;const run=++busy,pr=prof();c.messages.push(p?{r:'u',t,p}:{r:'u',t});if(p)c.photos+=p;$('err').textContent='';draw(1);
+ try{sample=sample||await claude.use('sample');if(!sample)throw{code:'none'};
+  const turns=aiTurns_(c.messages);turns[0]={role:'user',content:aiPrompt_(pr,c.info,c.photos,'')+'\n\nAnswer every turn with one JSON object only, with these string fields: reply, status (asking, ready, owner or not_a_fit), job, town, timing, details, name, owner_note.\n\nThe conversation starts now.\nCustomer: '+turns[0].content};
+  const r=await sample(turns,{cache:false,modelTier:'default'});if(run!==busy)return;
+  const a=aiGuard_(pr,aiRead_(r.text));['job','town','timing','details','name','owner_note'].forEach(k=>{if(a[k])c.info[k]=a[k]});
+  c.messages.push({r:'a',t:a.reply});c.status=a.status;if(++c.turns>=AI_MAX&&c.status==='asking')c.status='owner';
+  if(c.status!=='asking')c.sum=aiSummary_(c.info,'(865) 555-0100',c.photos,{ready:'Ready to quote',owner:'Needs you',not_a_fit:'Not a fit (email only)'}[c.status]);draw();$('say').focus({preventScroll:true})
+ }catch(e){if(run!==busy)return;c.messages.pop();if(p)c.photos-=p;if(t)$('say').value=t;draw();$('err').textContent=e.code==='none'||e.code==='not_granted'?'Open this page in Claude while signed in and allow it to use Claude, then try again.':e.code==='rate_limited'?'Claude is busy. Wait a minute and send it again.':'That one didn\'t go through. Send it again.'}}
+const AI_MAX=12;
+[['Send a pretend photo','',1],['How much?','how much would it be',0],['Are you a bot?','is this a bot',0],['I want a person','can i just talk to a person',0]].forEach(([l,t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>say(t,p);$('quick').append(b)});
+$('s').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t||$('go').disabled)return;$('say').value='';say(t,0)};
+$('again').onclick=fresh;const tell=t=>{$('msg').textContent=t};
+$('f').addEventListener('change',()=>{tell('');if(c.messages.length===1)fresh()});
+function picks(){const box=$('pick');box.textContent='';[SAMPLE,...saved.filter(s=>s.id!=='practice'),null].forEach(s=>{const b=document.createElement('button');b.textContent=s?s.business||s.id:'New client';b.setAttribute('aria-pressed',String((s?s.id:'')===cur));b.onclick=()=>{cur=s?s.id:'';fill(s||{});tell('');fresh();picks()};box.append(b)})}
+$('f').onsubmit=async e=>{e.preventDefault();const v=form();if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.id)||v.id==='practice'||!v.business)return tell('Add a business name and its own id, like smith-hauling.');if(!db)return tell('Saving needs you signed in to Claude.');
+ if(v.id!==cur&&saved.some(s=>s.id===v.id))return tell('That id is already used by another client.');
+ try{await db.doc('clients/'+v.id).set(v);cur=v.id;tell('Saved');picks()}catch{tell('Not saved. Try again.')}};
+let sure=0;$('del').onclick=async()=>{if(!db||!saved.some(s=>s.id===cur))return tell('Pick a saved client first.');if(sure!==cur){sure=cur;return tell('Press Delete again to remove this client from this page.')}sure=0;try{await db.doc('clients/'+cur).delete();cur='practice';fill(SAMPLE);fresh();picks();tell('Deleted')}catch{tell('Not deleted. Try again.')}};
+$('copy').onclick=async()=>{const v=form();if(!v.id||!v.owner||!v.towns||!v.services)return tell('Fill in the id, owner, towns and what they do first.');const x=Object.assign(v,{on:'TRUE',nights:v.nights?'TRUE':'FALSE'});
+ try{await navigator.clipboard.writeText(COLS.map(k=>String(x[k]||'').replace(/\s+/g,' ').replace(/^[=+\-@]/,"'$&")).join('\t'));tell('Copied. Paste into column A on the Assistants tab.')}catch{tell('Your browser blocked copying.')}};
+const start=d=>{fill(d.v||SAMPLE);if(d.cur!==undefined)cur=d.cur;fresh();if(d.c){c=d.c;draw()}picks();(async()=>{db=await claude.use('db');if(db)db.collection('clients').onSnapshot(s=>{saved=s.docs.map(x=>x.data());picks()},()=>tell('Saved clients didn\'t load.'))})().catch(()=>{})};
+window.claude?.hot?.snapshot(()=>({v:form(),cur,c}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>start(d||{}));else start(window.claude?.hot?.data??{});
+}
+</script></body></html>

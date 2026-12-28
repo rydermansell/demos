@@ -219,3 +219,31 @@ Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern. Replies to
 7. Set up call forwarding on the owner's phone: unanswered calls go to the client's Twilio number (Verizon `*71` + number, AT&T/T-Mobile `**61*` + number `#`; test with one call).
 
 To pause everything at once: `TEXTING` = `off`. To pause one client: clear their `autoTexts`.
+
+## AI text assistant (Dec 28, 2026)
+
+`Assistant.gs`, a second file next to `Code.gs`. When a lead comes in without everything the owner needs, it texts them from the client's own number, asks for what's missing, and hands the owner one summary. It is **off for every client** until the steps below are done. Tests: `node backend/test/assistant.test.js` (the AI is faked). Practice page source: `backend/practice/` (rebuild with `node backend/practice/build.js > page.html`).
+
+**What it does**
+- Starts from: website quote requests with no photo (only if they ticked the text box), anyone who texts the number (including replies to a missed-call text), and Facebook lead forms.
+- Asks one thing at a time, in the way set by the client's `trade`. Then the owner gets a text with the photos and an email with the whole conversation. After that it stays quiet and forwards their texts.
+- Never gives a price or a link (checked in code, not only in the AI's instructions), never promises a time, says it's automated if asked, hands over when someone wants a person or is upset.
+- Two follow-ups at most (3 hours, then the next day). First texts and follow-ups only 8 AM to 8 PM the client's time, unless `nights` is TRUE. Check state rules before turning that on.
+- If the AI fails, the customer is told the owner will text back and the owner is told to take over.
+- Conversations and their photos are deleted after 30 quiet days.
+
+**One time, for the whole backend**
+1. In Apps Script, add a script file named `Assistant` and paste `Assistant.gs`. Paste the new `Code.gs`. Both are needed: this `Code.gs` doesn't work without the other file.
+2. Run `assistantSetup`. Then Deploy > Manage deployments > edit > New version > Deploy.
+3. Make an API account at platform.claude.com with billing and a monthly spend limit. Script property `AI_KEY` = the key. Only in Script properties, never in a site, a sheet or a chat. Run `assistantTry` to see a practice conversation in the log.
+
+**Each client**
+1. Twilio: their brand and campaign approved, with this use described (a text assistant that asks about the job after a quote request, form or missed call), and their number bought and connected (see automatic texts above). A campaign approved only for other texts needs updating first.
+2. Clients tab: `smsNumber`, `ownerCell`, `ownerName`, and `alerts, assistant` in `autoTexts` with whatever else they use.
+3. Assistants tab: one row. The practice page's **Copy settings row** button fills it. `trade` is one of junk, land, tree, fence, builder, roofing, plumbing, hvac, electrical, other.
+4. Test: put your own cell in `testTo` on the Clients tab. Only that client's texts come to you, and your phone plays the customer. Clear it to go live.
+5. Run `assistantCheck`. It lists anything missing.
+
+**Facebook lead forms:** run `adLeadLinks`, then in Zapier or Make send each new lead as a JSON POST with `action`, `client`, `key`, `leadId`, `name`, `phone`, `job`, `town`, `timing`, `details` and `consent`. The form needs its own optional box saying they agree to texts, and `consent` must be that box's answer (`yes`). Without it the owner is told about the lead and the customer is not texted.
+
+**Owner texts to the business number:** `pause 0123` (last 4 digits: stop for one customer), `assistant off`, `assistant on`.

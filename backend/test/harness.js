@@ -28,6 +28,7 @@ function makeEnv(){
     Calendar:{Acl:{insert(){}}},
   };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(process.argv[2]||require('path').join(__dirname,'..','Code.gs'),'utf8'),ctx);
+  vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..','Assistant.gs'),'utf8'),ctx);
   // events calendar stub
   const evs=[]; cals.cal1={getEvents:(a,b)=>evs.filter(e=>e.s<b&&e.e>a).map(e=>({getStartTime:()=>e.s,getEndTime:()=>e.e,getId:()=>e.id,getTitle:()=>e.t})),createEvent:(t,s,e)=>{const x={t,s,e,id:'ev'+evs.length};evs.push(x);return {getId:()=>x.id};},getEventById:()=>null};
   sheets.Clients=[vm.runInContext('CLIENT_COLS',ctx).slice()]; sheets.Bookings=[vm.runInContext('BOOKING_COLS',ctx).slice()]; sheets.Sessions=[vm.runInContext('SESSION_COLS',ctx).slice()];

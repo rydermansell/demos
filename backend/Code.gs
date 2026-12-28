@@ -38,7 +38,7 @@
 
 const TZ = 'America/New_York';
 const DAYS_AHEAD = 14;
-const CLIENT_COLS = ['id', 'name', 'ownerEmail', 'ownerSms', 'calendarId', 'days', 'start', 'end', 'slotMinutes', 'leadHours', 'inboxKey', 'active', 'phone', 'site', 'busyCalendars', 'busyIcs', 'digest', 'reviewUrl', 'loginEmails', 'followupText', 'smsNumber', 'ownerCell', 'autoTexts', 'missedText', 'reviewText', 'ownerName'];
+const CLIENT_COLS = ['id', 'name', 'ownerEmail', 'ownerSms', 'calendarId', 'days', 'start', 'end', 'slotMinutes', 'leadHours', 'inboxKey', 'active', 'phone', 'site', 'busyCalendars', 'busyIcs', 'digest', 'reviewUrl', 'loginEmails', 'followupText', 'smsNumber', 'ownerCell', 'autoTexts', 'missedText', 'reviewText', 'ownerName', 'testTo'];
 const BLOCK_PREFIX = 'Blocked: ';
 /** Emails go out from your business address. It must be set up in this Gmail account under Settings > Accounts > "Send mail as".
  *  If it isn't (or Gmail refuses), emails still go out from the Gmail address, so nothing is ever lost. */
@@ -184,6 +184,7 @@ function doPost(e) {
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, error: 'bad_json' }); }
   try {
     const a = String(d.action || 'book');
+    if (a === 'ad_lead') return json_(adLead_(d));   // Facebook lead forms through Zapier or Make (Assistant.gs)
     if (a === 'demo_request') return json_(demoRequest_(d));   // getpricewink.com "Request my demo" form
     if (LOGIN_ACTIONS[a]) return json_(LOGIN_ACTIONS[a](d));
     if (OWNER_READS.indexOf(a) >= 0 || OWNER_WRITES.indexOf(a) >= 0) return json_(ownerAction_(a, d));
@@ -477,13 +478,15 @@ function book_(client, d) {
   try { completeLeads_(client.id, b.phone, id, String(d.leadKey || '')); } catch (err) { console.error(err); }   // never blocks a booking
   notifyOwner_(client, b, range);
   if (b.email) notifyCustomer_(client, b);
-  try { confirmText_(client, b); } catch (err) { console.error(err); }   // never blocks a booking
+  let assisted = false;
+  try { assisted = aiFromBooking_(client, b); } catch (err) { console.error(err); }   // the assistant asks for what's missing (Assistant.gs)
+  if (!assisted) try { confirmText_(client, b); } catch (err) { console.error(err); }   // never blocks a booking
   return { ok: true, id: id, slotLabel: slotLabel };
 }
 
 /** Who gets the owner's email. In test mode (TEXT_TEST_TO), anything from the test phone comes to MAIL_FROM instead, so testing never bothers the client. */
 function ownerMail_(client, fromPhone) {
-  const cfg = smsCfg_();
+  const cfg = smsCfg_(client);
   return cfg && cfg.testTo && e164_(fromPhone) === cfg.testTo ? MAIL_FROM : client.ownerEmail;
 }
 function notifyOwner_(client, b, range) {
@@ -1253,6 +1256,7 @@ function installTriggers() {
 }
 function sendDigests() {
   try { purgeLeads_(); purgeEvents_(); } catch (err) { console.error(err); }
+  try { aiPurge_(); } catch (err) { console.error(err); }
   const rows = sheet_().getSheetByName('Clients').getDataRange().getValues(), H = rows[0];
   for (let r = 1; r < rows.length; r++) {
     const c = {}; H.forEach((h, i) => c[h] = rows[r][i]); if (!isOn_(c.active)) continue;
@@ -1324,17 +1328,18 @@ function overlaps_(s, client, busy) {
  * Customer texts (incomplete, review) only go out 9 AM to 8 PM Eastern.
  */
 const TWILIO_HOOKS = ['voice', 'voice_done', 'recording', 'sms_in'];
-const TEXT_FEATURES = ['alerts', 'confirm', 'missed', 'incomplete', 'review'];
+const TEXT_FEATURES = ['alerts', 'confirm', 'missed', 'incomplete', 'review', 'assistant'];   // assistant: see Assistant.gs
 const REVIEW_DELAY_HOURS = 0.5;   // 30 minutes after the job is marked Done (sent on the next 15-minute check)
 const MISSED_REPEAT_HOURS = 12;   // the same caller gets the missed-call text at most once in this window
 const DEFAULT_MISSED = 'Hi, this is {business}. Sorry we missed your call! We’ll call you back soon. Want a price now? Get one here: {link}  (Reply STOP to opt out.)';
 const DEFAULT_REVIEW = 'Hi {first}, thanks for choosing {business}! If you were happy with the work, would you leave us a quick Google review? It really helps: {link}  (Reply STOP to opt out.)';
 
-function smsCfg_() {
+/** With a client, their own testTo number (Clients tab) puts just that client in test mode. */
+function smsCfg_(client) {
   const p = PropertiesService.getScriptProperties();
   const sid = p.getProperty('TWILIO_SID'), token = p.getProperty('TWILIO_TOKEN');
   if (!sid || !token || String(p.getProperty('TEXTING') || '').toLowerCase() !== 'on') return null;
-  return { sid: sid, token: token, testTo: e164_(p.getProperty('TEXT_TEST_TO') || ''), hookKey: p.getProperty('TWILIO_HOOK_KEY') || '' };
+  return { sid: sid, token: token, testTo: e164_((client && client.testTo) || p.getProperty('TEXT_TEST_TO') || ''), hookKey: p.getProperty('TWILIO_HOOK_KEY') || '' };
 }
 function textOn_(client, feature) {
   if (!smsCfg_() || !e164_(client.smsNumber)) return false;
@@ -1347,7 +1352,7 @@ function prettyPhone_(v) { const d = String(v || '').replace(/\D/g, '').replace(
 
 /** Sends one text from the client's own number. Never throws for Twilio errors; returns { ok, sid?, error? } and logs it on the Texts tab. */
 function sendSms_(client, to, body, kind, media) {
-  const cfg = smsCfg_(), dest = e164_(to), from = e164_(client.smsNumber);
+  const cfg = smsCfg_(client), dest = e164_(to), from = e164_(client.smsNumber);
   const log = (status, detail) => { try { tab_('Texts', TEXT_COLS).appendRow([new Date(), client.id, last4_(dest || to), kind, status, cell_(clean_(detail, 200))]); } catch (err) {} };
   if (!cfg || !from) { log('skipped', 'texting is off'); return { ok: false, error: 'off' }; }
   if (!dest) { log('skipped', 'not a US mobile number'); return { ok: false, error: 'bad_number' }; }
@@ -1484,6 +1489,9 @@ function voicemail_(client, p) {
 /** A customer texted the business number (usually replying to one of our texts): pass it on to the owner. */
 function reply_(client, p) {
   const body = clean_(p.Body, 1000), from = prettyPhone_(p.From);
+  const owner = isOwnerCell_(client, p.From), testing = owner && e164_(client.testTo) === e164_(p.From) && !!aiProfile_(client);
+  if (owner && body && aiOwnerCommand_(client, p, body)) return;
+  if ((!owner || (testing && !/^done\b/i.test(body))) && aiReply_(client, p, body)) return;   // in test mode your phone plays the customer
   if (!body || /^(stop|stopall|unsubscribe|cancel|end|quit|start|unstop|yes|help|info)$/i.test(body)) return;   // Twilio answers these itself
   if (isOwnerCell_(client, p.From)) { ownerText_(client, p, body); return; }
   if (client.ownerEmail) sendMail_({ to: client.ownerEmail, name: 'PriceWink bookings', subject: 'Text from ' + from,
@@ -1495,7 +1503,7 @@ function reply_(client, p) {
 
 /** The owner's own cell. In test mode (TEXT_TEST_TO) your test phone counts too, so you can try owner commands. */
 function isOwnerCell_(client, num) {
-  const n = e164_(num), cfg = smsCfg_();
+  const n = e164_(num), cfg = smsCfg_(client);
   return !!n && (n === e164_(client.ownerCell) || !!(cfg && cfg.testTo && n === cfg.testTo));
 }
 
@@ -1537,6 +1545,7 @@ function ownerText_(client, p, body) {
 function runAutoTexts() {
   try { closePhotos_(); } catch (err) { console.error(err); }       // any hour, even with texting off
   if (!smsCfg_()) return;
+  try { aiRun_(); } catch (err) { console.error(err); }             // the assistant keeps each client's own hours
   const h = Number(Utilities.formatDate(new Date(), TZ, 'H'));
   if (h < 9 || h >= 20) return;                                     // customers only get texts 9 AM to 8 PM Eastern
   const rows = sheet_().getSheetByName('Clients').getDataRange().getValues(), H = rows[0];
