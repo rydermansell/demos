@@ -275,7 +275,10 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
 .acct b{color:var(--body);font-weight:600}
 .acct button{border:0;background:none;padding:4px 2px;font:600 13.5px var(--f);color:var(--ink);text-decoration:underline;text-decoration-color:#C3B9A4;text-underline-offset:3px;cursor:pointer}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-property:opacity,color,background-color,border-color!important}.more{transition:none}}
-</style></head><body>
+</style>
+<script>/* A client's own look: extra css + js, only for clients listed here. */
+(function(){var c=(new URLSearchParams(location.search).get('c')||'').replace(/-/g,'');if({summitshine:1}[c]!==1)return;document.documentElement.classList.add('ss');document.querySelector('meta[name=theme-color]').content='#071220';
+document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Hanken+Grotesk:wght@500;600;700&display=swap"><link rel="stylesheet" href="brand-'+c+'.css?v=1"><script src="brand-'+c+'.js?v=1"><\/script>');})();</script></head><body>
 <header class="top" id="top"><div class="row"><div><small id="sub">Bookings</small><h1 id="biz">Loading…</h1></div>
   <button class="ref" id="ref" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
   <div class="stats"><button type="button" class="hot" id="stNew"><b id="nNew">0</b><span>New</span></button><p><b id="nWeek">0</b><span>Next 7 days</span></p><p><b id="nVal">$0</b><span>Quoted</span></p></div>
@@ -323,7 +326,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
   <div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <p class="upd" id="upd" hidden></p>
   <p class="acct" id="acct" hidden></p>
-  <p class="ver">PriceWink inbox · build 35</p>
+  <p class="ver">PriceWink inbox · build 36</p>
 </main>
 <button class="fab" id="fab" type="button"><span aria-hidden="true">+</span> New Job</button>
 <div class="sheet-bg" id="sheetBg" hidden></div>
@@ -476,6 +479,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
   const CL=()=>CLIENTS[C]||CLIENTS[C.replace(/-/g,'')]||{};
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const fmt=n=>'$'+Math.round(n).toLocaleString('en-US'), STS=['New','Confirmed','Done','Canceled'];
+  const BR=window.PWB||null;
   let B=[], BL=[], SRC=[], FEED='', REVIEW='', tab='up', LEADS=[], FOLLOW='', SITE='', STATS=null, TEXTING={};
   const PH={};   // customer photos already fetched this visit, by file id
   /* Demo mode: realistic sample bookings (dates relative to today) so every feature shows: emergency, new, confirmed,
@@ -724,7 +728,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
                                   :'<span><b>Sample bookings.</b> Tap one to open it. Anything you book on the demo site shows up here, marked “You”.</span>');
     $('#biz').textContent=CL().name||(EX?'Your bookings':'Your business');
     let mine=[]; if(!EX){ try{ mine=JSON.parse(localStorage.getItem('pw_demo_bookings')||'[]').filter(b=>!C||b.client===C); }catch(e){} }
-    B=[...mine,...samples()]; B.forEach(b=>{ if(keep[b.id]) Object.assign(b,keep[b.id]); }); BL=EX?[]:demoBlocks(); SRC=EX?[]:demoSources(); LEADS=EX?[]:demoLeads(); SITE=DEMO_SITES[C.replace(/-/g,'')]||''; STATS=EX?null:demoStats(); try{ FOLLOW=localStorage.getItem('pw_demo_follow_'+C)||''; }catch(e){} FOLLOW=FOLLOW||DEFAULT_FOLLOW; render();
+    B=[...mine,...samples()]; B.forEach(b=>{ if(keep[b.id]) Object.assign(b,keep[b.id]); }); BL=EX?[]:demoBlocks(); SRC=EX?[]:demoSources(); LEADS=EX?[]:demoLeads(); SITE=DEMO_SITES[C.replace(/-/g,'')]||''; STATS=EX?null:demoStats(); if(BR&&STATS){ BR.stats(STATS); BR.leads(LEADS); } try{ FOLLOW=localStorage.getItem('pw_demo_follow_'+C)||''; }catch(e){} FOLLOW=FOLLOW||DEFAULT_FOLLOW; render();
   }
   const tOf=b=>b.slotStart?new Date(b.slotStart).getTime():new Date(b.created).getTime();
   const nowT=()=>Date.now();
@@ -765,8 +769,9 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
     const nMo=live.filter(b=>inMo(b.created)).length, won=B.filter(b=>b.outcome==='Won'&&b.status!=='Canceled'&&inMo(b.slotStart||b.created)), wonV=won.reduce((a,b)=>a+(+b.jobValue||0),0);
     $('#month').hidden=!B.length; $('#month').innerHTML='<b>'+mo.toLocaleDateString('en-US',{month:'long'})+'</b>'+nMo+(nMo===1?' booking':' bookings')+(won.length?' · '+won.length+(won.length===1?' job won':' jobs won')+(wonV?' · '+fmt(wonV):''):'');
     const up=B.filter(b=>belongs(b,'up')).length; $('#cUp').textContent=up||''; $('#cNew').textContent=nNew||'';
-    moveTab(); $('#miniBiz').textContent=$('#biz').textContent; $('#miniNew').hidden=!nNew; $('#miniNew').textContent=nNew+' new'; }
+    moveTab(); $('#miniBiz').textContent=$('#biz').textContent; $('#miniNew').hidden=!nNew; $('#miniNew').textContent=nNew+' new'; if(BR) BR.paint({B:()=>B,openMove,toggle,toast,fmt}); }
   function bookingRow(b,k){
+    if(BR) return BR.row(b,k,{open:openId===b.id,fmt,IC,sl:slHtml,photos:photosHtml,next:nextHtml(b),you:DEMO&&!EX&&!b.sample});
     const d=b.slotStart?new Date(b.slotStart):null, t=d?tmParts(d):null, tel=String(b.phone||'').replace(/[^\d+]/g,'');
     const town=String(b.address||'').indexOf(',')<0?'':String(b.address).split(',').slice(-1)[0].trim(), est=b.estimateLow?(+b.estimateHigh&&+b.estimateHigh!==+b.estimateLow?fmt(b.estimateLow)+' – '+fmt(b.estimateHigh):fmt(b.estimateLow)):'';
     const maps='https://maps.google.com/?q='+encodeURIComponent(b.address||''), si=Math.max(0,STS.indexOf(b.status)), open=openId===b.id;
@@ -793,7 +798,8 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
         '<div class="next">'+nextHtml(b)+'</div>'+
       '</div></div></div></article>'; }
   /* One obvious next step per booking, in plain words, instead of a status switch. Every change can be undone from the toast. */
-  function nextHtml(b){ const s=b.status, f=esc(first(b)), tel=esc(String(b.phone||'').replace(/[^\d+]/g,''));
+  function nextHtml(b){ const h=nextBase(b); return BR?BR.next(h):h; }
+  function nextBase(b){ const s=b.status, f=esc(first(b)), tel=esc(String(b.phone||'').replace(/[^\d+]/g,''));
     const txt=(kind,icon,label)=>b.phone?'<a class="go txt" data-kind="'+kind+'" href="sms:'+tel+'">'+icon+label+'</a>':'';
     const move='<button class="alt" type="button" data-move>Move to a different time</button>', back='<button class="alt" type="button" data-set="Confirmed">Put it back on the schedule</button>';
     if(b.moved&&s!=='Canceled'&&s!=='Done') return '<p>'+(b.emailed?f+' was emailed the new time. A quick text is a nice touch too.':'This booking has a new time. Let '+f+' know.')+'</p>'+txt('moved',IC.text,'Text '+f+' the new time')+
@@ -824,7 +830,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
       '<span class="nm"><b><span>'+esc(x.label||'Busy')+'</span></b><small>Blocked'+(allDay?' all day':' until '+tm(e0))+'</small></span>'+
       '<span class="pr"><button class="rm" type="button" data-unblock="'+esc(x.id)+'">Remove</button></span></div></article>'; }
   function render(){
-    renderStats(); renderSync(); renderLeadBn(); document.body.classList.toggle('has-open',!!openId&&B.some(b=>b.id===openId));
+    renderSync(); renderStats(); renderLeadBn(); document.body.classList.toggle('has-open',!!openId&&B.some(b=>b.id===openId));
     let seen=false; try{ seen=!!localStorage.getItem('pw_hint'); }catch(e){} $('#hint').hidden=DEMO||seen||!B.length;
     $('#upd').hidden=false; $('#upd').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. This page refreshes on its own.';
     const now=nowT();
@@ -836,7 +842,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
     if(tab!=='past') items.sort((p,q)=>p.t-q.t);
     const groups=[];
     items.forEach(it=>{ let key,label,sub,red=false;
-      if(it.b&&it.b.urgent){ key='urgent'; label='Emergency'; sub='Call back now'; red=true; }
+      if(it.b&&it.b.urgent){ key='urgent'; label=BR?BR.urgent[0]:'Emergency'; sub=BR?BR.urgent[1]:'Call back now'; red=true; }
       else { const d=new Date(it.b?(it.b.slotStart||it.b.created):it.x.start); if(it.b&&!it.b.slotStart){ key='tbd'; label='Needs a time'; sub=''; } else { key=dayKey(d); [label,sub]=dayLabel(d); } }
       let g=groups[groups.length-1]; if(!g||g.key!==key){ g={key,label,sub,red,items:[]}; groups.push(g); } g.items.push(it); });
     let html='', k=0;
@@ -852,6 +858,7 @@ body.out .stats,body.out .month,body.out .hcal,body.out #tabs,body.out #demo,bod
     const d=b.slotStart?new Date(b.slotStart):null, now=new Date(), street=String(b.address||'').split(',')[0].trim();
     const tm=d?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'', diff=d?Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5):0;
     const when=d?(diff===0?'today':diff===1?'tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))+' at '+tm:'', past=d&&d.getTime()<now.getTime()-3600e3;
+    if(BR) return BR.draft(b,kind,{first,when,street,review:reviewLink()});
     if(kind==='review') return hi+'Thanks for choosing us for your '+svc+'. If you’re happy with how it turned out, would you leave us a quick Google review? It only takes a minute: '+reviewLink();
     if(kind==='moved'&&d) return hi+'We needed to move your '+svc+' estimate. Your new time is '+when+(street?' at '+street:'')+'. Reply here if that doesn’t work and we’ll find another time.';
     if(b.status==='Canceled') return hi+'Sorry we couldn’t make '+(d?(diff===0?'today':d.toLocaleDateString('en-US',{weekday:'long'})):'that time')+' work for your '+svc+' estimate. Want to pick a new time? Just reply with a day that works for you.';
