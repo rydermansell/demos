@@ -423,10 +423,23 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 .pv-s{display:none}@media(max-width:520px){.pv-s{display:inline}}
 #services,#how,#quote{scroll-margin-top:64px}
 @media(min-width:960px){.qn{top:14px}}
+/* hero is just the logo over the video */
+.hero{align-items:center}
+.hero .wrap{padding-top:130px;padding-bottom:64px;display:flex;flex-direction:column;align-items:center}
+.hero::after{background:linear-gradient(180deg,rgb(8 20 35 / .66) 0%,rgb(8 20 35 / .46) 40%,rgb(8 20 35 / .5) 65%,rgb(8 20 35 / .92) 100%)}
+.hero h1.hlogo{margin:0 0 44px;display:flex;flex-direction:column;align-items:center;font-size:inherit;line-height:1;text-transform:none;letter-spacing:0;font-stretch:100%}
+.hmk{width:min(74vw,520px);height:auto;overflow:visible;filter:drop-shadow(0 10px 30px rgb(4 12 22 / .55))}
+.hw{display:block;margin-top:22px;text-align:center;filter:drop-shadow(0 4px 18px rgb(4 12 22 / .5))}
+.hero .hw b{display:block;font-family:var(--d);font-style:italic;font-weight:900;font-size:clamp(40px,11.2vw,92px);line-height:.95;font-stretch:125%;letter-spacing:-.035em;color:#fff;white-space:nowrap}.hw b i{color:var(--sky)}
+.hw small{display:block;margin-top:14px;font:italic 800 clamp(17px,4.4vw,34px)/1 var(--d);font-stretch:112%;letter-spacing:.07em;text-transform:uppercase;color:#dbe5ee}
+.hero .hbtns{justify-content:center}
+/* no second logo in the bar while the big one is on screen */
+.bar .brand{transition:opacity 260ms var(--ease-out)}
+body.athero .bar .brand{opacity:0;pointer-events:none}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Summit Shine Pressure Washing","description":"House washing, driveway and concrete cleaning, patios, decks and fences in Maryville and Knoxville, TN.","telephone":"+1-865-337-2708","slogan":"Rise Above the Dirt","areaServed":["Maryville, TN","Knoxville, TN"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Pressure washing","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"House washing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Driveway and concrete cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Patio and deck cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Fence cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Commercial exterior cleaning"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/summit-shine/#quote"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Summit Shine Pressure Washing","description":"House washing, driveway and concrete cleaning, patios, decks and fences in Maryville and Knoxville, TN.","telephone":"+1-865-337-2708","areaServed":["Maryville, TN","Knoxville, TN"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Pressure washing","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"House washing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Driveway and concrete cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Patio and deck cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Fence cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Commercial exterior cleaning"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/summit-shine/#quote"}}</script>
 </head>
-<body>
+<body class="athero">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.5h2.6l1.6 4.3-2 1.4a12 12 0 0 0 6.4 6.4l1.4-2 4.3 1.6v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2z"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
@@ -457,14 +470,13 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 <section class="hero" aria-label="Intro">
   <div class="film"><video id="film" muted loop playsinline preload="auto" aria-hidden="true" data-lg="https://videos.pexels.com/video-files/6160418/6160418-hd_1920_1080_24fps.mp4" data-sm="https://videos.pexels.com/video-files/6160418/6160418-hd_1280_720_24fps.mp4"></video></div>
   <div class="wrap">
-    <h1><span class="vh">Summit Shine, pressure washing in Maryville, TN: </span><span class="ln"><span style="--d:100ms">Rise above</span></span><span class="ln"><span style="--d:200ms">the <em>dirt.</em></span></span></h1>
-    <p class="lede fade" style="--d:460ms">House washing, driveways, decks and fences in Maryville and Knoxville. See your price and book in about a minute. All washes are 25% off right now.</p>
-    <div class="hbtns fade" style="--d:560ms"><a class="btn go2" href="#quote" data-go>See my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn q" href="tel:+18653372708"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call or text</a></div>
+    <h1 class="hlogo fade" style="--d:120ms"><span class="vh">Summit Shine Pressure Washing in Maryville, TN</span><svg class="hmk" viewBox="4 0 696 214" aria-hidden="true"><use href="#mark"/></svg><span class="hw" aria-hidden="true"><b>Summit <i>Shine</i></b><small>Pressure washing</small></span></h1>
+    <div class="hbtns fade" style="--d:320ms"><a class="btn go2" href="#quote" data-go>See my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn q" href="tel:+18653372708"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call or text</a></div>
   </div>
 </section>
 
 <section class="svc pad" id="services" aria-labelledby="svT">
-  <div class="wrap shead"><div><h2 id="svT" class="reveal">What needs a wash?</h2><p class="lead reveal">Pick one to see your price.</p></div><div class="arrows"><button type="button" id="rl" aria-label="Previous services"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" id="rr" aria-label="More services"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+  <div class="wrap shead"><div><h2 id="svT" class="reveal">Services</h2><p class="lead reveal">25% off right now. Pick one to see your price.</p></div><div class="arrows"><button type="button" id="rl" aria-label="Previous services"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" id="rr" aria-label="More services"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
   <div class="rail" id="rail" tabindex="0" role="region" aria-label="Services, scroll sideways">
     <a class="sc" href="#quote" data-svc="house" draggable="false"><img src="https://images.pexels.com/photos/5652626/pexels-photo-5652626.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Pressure washing the gray siding of a two story house" loading="lazy" width="800" height="1000" draggable="false"><span class="in2"><h3>House washing</h3><p>Siding, brick, soffits and trim.</p><span class="go"><span>From <s class="tn">$220</s><span class="tn">$165</span></span><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span></span></a>
     <a class="sc" href="#quote" data-svc="drive" draggable="false"><img src="https://images.pexels.com/photos/3935333/pexels-photo-3935333.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Clean concrete driveway leading up to a suburban home" loading="lazy" width="800" height="1000" draggable="false"><span class="in2"><h3>Driveway &amp; concrete</h3><p>Driveways, sidewalks and garage floors.</p><span class="go"><span>From <s class="tn">$120</s><span class="tn">$90</span></span><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></span></span></a>
@@ -477,7 +489,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 <section class="how pad" id="how" aria-labelledby="hT">
   <div class="wrap">
     <div class="vid reveal"><video id="v2" muted loop playsinline preload="none" aria-hidden="true" data-src="https://videos.pexels.com/video-files/6160419/6160419-hd_1280_720_24fps.mp4"></video></div>
-    <div><h2 id="hT" class="reveal">Booked in <em>about a minute.</em></h2>
+    <div><h2 id="hT" class="reveal">How it works</h2>
       <ol class="steps reveal"><li><b>See your price</b><span>Pick what needs washing and how big it is.</span></li><li><b>Pick a time</b><span>Choose from open times. No waiting on a call back.</span></li><li><b>We wash it</b><span>We confirm the price when we see it, then get to work.</span></li></ol></div>
   </div>
 </section>
@@ -485,7 +497,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 <section class="qsec pad" id="quote" aria-labelledby="qT">
   <div class="wrap qlay">
     <div>
-      <h2 id="qT" class="reveal">Your price <em>in a minute</em></h2>
+      <h2 id="qT" class="reveal">Get a price</h2>
       <p class="lead reveal">Tell us what needs washing, see the price, and book a time that works for you.</p>
       <ul class="checks reveal">
         <li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-check"/></svg><span>See the price before you give your number</span></li>
@@ -546,7 +558,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 <section class="end pad" aria-labelledby="eT">
   <img src="https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1800" alt="Clean two story home and wet driveway at dusk" loading="lazy" width="1800" height="1200">
   <div class="wrap">
-    <h2 id="eT" class="reveal">Make it look <em>new again.</em></h2>
+    <h2 id="eT" class="reveal">Book your wash</h2>
     <p class="lead reveal">Local to Maryville, washing homes and businesses here and around Knoxville.</p>
     <ul class="facts reveal"><li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-shield"/></svg>Licensed and insured</li><li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-check"/></svg>Free estimates</li><li><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-pin"/></svg>Maryville, Knoxville and nearby</li></ul>
     <div class="hbtns reveal"><a class="btn go2" href="#quote" data-go>See my price<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn q" href="tel:+18653372708"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>(865) 337-2708</a></div>
@@ -704,6 +716,7 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
     $$('[data-group], .reveal').forEach(el=>{ if(el.matches('.reveal')&&el.closest('[data-group]')) return; io.observe(el); });
     const bar=$('#ctaBar'); let heroOut=false, inQ=false; const upd=()=>bar.classList.toggle('show',heroOut&&!inQ);
     new IntersectionObserver(([e])=>{ heroOut=!e.isIntersecting; upd(); }).observe($('.hero'));
+    new IntersectionObserver(([e])=>document.body.classList.toggle('athero',e.isIntersecting),{rootMargin:'-110px 0px 0px 0px'}).observe($('.hlogo'));
     new IntersectionObserver(([e])=>{ inQ=e.isIntersecting; upd(); },{threshold:.15}).observe($('#quote'));
   } else $$('.reveal').forEach(el=>el.classList.add('in'));
 })();
