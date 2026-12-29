@@ -465,6 +465,8 @@ main h2{font-weight:800;font-stretch:118%;line-height:1.06;letter-spacing:-.012e
 @keyframes ssIn{from{opacity:0;transform:translateY(14px)}}
 .open .hero .hbtns.fade{--d:1.7s!important}
 .open header.top{animation:ssFadeIn 600ms var(--ease-out) 1.7s both}@keyframes ssFadeIn{from{opacity:0}}
+.hero video{position:absolute;inset:0;transition:opacity 1100ms linear;object-position:62% 50%}
+.hmk,.hw{filter:none}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Summit Shine Pressure Washing","description":"House washing, driveway and concrete cleaning, patios, decks and fences in Maryville and Knoxville, TN.","telephone":"+1-865-337-2708","areaServed":["Maryville, TN","Knoxville, TN"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Pressure washing","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"House washing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Driveway and concrete cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Patio and deck cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Fence cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Commercial exterior cleaning"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/summit-shine/#quote"}}</script>
 <script>(function(){var d=document.documentElement,s;d.classList.add('js');try{s=sessionStorage.getItem('ss_open');sessionStorage.setItem('ss_open','1')}catch(e){}if(!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('open')})()</script></head>
@@ -497,7 +499,7 @@ main h2{font-weight:800;font-stretch:118%;line-height:1.06;letter-spacing:-.012e
 
 <main id="top">
 <section class="hero" aria-label="Intro"><div class="panels" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="film"><video id="film" muted loop playsinline preload="auto" aria-hidden="true" data-lg="https://videos.pexels.com/video-files/6160418/6160418-hd_1920_1080_24fps.mp4" data-sm="https://videos.pexels.com/video-files/6160418/6160418-hd_1280_720_24fps.mp4"></video></div>
+  <div class="film"><video id="film" muted playsinline preload="auto" aria-hidden="true" data-lg="https://videos.pexels.com/video-files/9245565/9245565-hd_2048_1080_25fps.mp4" data-sm="https://videos.pexels.com/video-files/9245565/9245565-sd_960_506_25fps.mp4"></video></div>
   <div class="wrap">
     <h1 class="hlogo fade" style="--d:120ms"><span class="vh">Summit Shine Pressure Washing in Maryville, TN</span><svg class="hmk" viewBox="4 0 696 214" aria-hidden="true"><use href="#mark"/></svg><span class="hw" aria-hidden="true"><b>Summit <i>Shine</i></b><small>Pressure washing</small></span></h1>
     <div class="hbtns fade" style="--d:320ms"><a class="btn go2" href="#quote" data-go>Book now<svg class="i ar" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn q" href="tel:+18653372708"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call or text</a></div>
@@ -725,8 +727,13 @@ main h2{font-weight:800;font-stretch:118%;line-height:1.06;letter-spacing:-.012e
 
   /* video: smaller file on phones, still frame with reduced motion, paused off screen */
   { const f=$('#film'), v=$('#v2'); f.src=innerWidth<960?f.dataset.sm:f.dataset.lg;
-    f.addEventListener('loadeddata',()=>f.classList.add('on')); if(!RM) f.play().catch(()=>{});
-    if('IntersectionObserver' in window){ new IntersectionObserver(([e])=>{ if(RM) return; e.isIntersecting?f.play().catch(()=>{}):f.pause(); }).observe(f);
+    /* two copies of the clip take turns, so the loop blends instead of jumping. Nothing plays until enough has loaded to run without stopping. */
+    const IN=3.2, OUT=18, g=f.cloneNode(); g.removeAttribute('id'); f.after(g); g.src=f.src; let cur=f, nxt=g, seen=true, begun=false;
+    const go2=()=>{ if(begun) return; begun=true; cur.classList.add('on'); if(!RM&&seen) cur.play().catch(()=>{}); };
+    [f,g].forEach(x=>{ x.addEventListener('loadedmetadata',()=>{ x.currentTime=IN; },{once:true});
+      x.addEventListener('timeupdate',()=>{ if(x!==cur||x.currentTime<OUT-1.2) return; cur=nxt; nxt=x; cur.play().catch(()=>{}); cur.classList.add('on'); x.classList.remove('on'); setTimeout(()=>{ x.pause(); x.currentTime=IN; },1300); }); });
+    f.addEventListener('canplaythrough',go2,{once:true}); setTimeout(go2,6000);
+    if('IntersectionObserver' in window){ new IntersectionObserver(([e])=>{ seen=e.isIntersecting; if(RM||!begun) return; seen?cur.play().catch(()=>{}):cur.pause(); }).observe($('.hero'));
       new IntersectionObserver(([e])=>{ if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; if(!RM) v.play().catch(()=>{}); } else v.pause(); },{rootMargin:'200px'}).observe(v); } else v.src=v.dataset.src; }
 
   /* owner alert: drops from the top on phones */
