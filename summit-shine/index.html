@@ -436,9 +436,38 @@ body>.qn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))}
 /* no second logo in the bar while the big one is on screen */
 .bar .brand{transition:opacity 260ms var(--ease-out)}
 body.athero .bar .brand{opacity:0;pointer-events:none}
+/* ---------- J.M. Builders look: logo intro, wide bold headings, photo tiles, clean steps ---------- */
+:root{--f-head:clamp(29px,3.7vw,50px);--r2:10px}
+.wrap{max-width:1280px}
+main h2{font-weight:800;font-stretch:118%;line-height:1.06;letter-spacing:-.012em;text-transform:uppercase}
+.arrows{display:none!important}
+.svc .rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;cursor:auto;max-width:1280px;margin:0 auto;padding:0 20px}
+.svc .sc{width:auto;aspect-ratio:4/5;transition:transform 140ms var(--ease-out)}.svc .sc:active{transform:scale(.985)}
+.svc .sc:first-child{grid-column:1/-1;aspect-ratio:3/2}
+.sc .in2{left:0;right:0;bottom:0;padding:clamp(14px,1.8vw,24px)}
+.sc h3{font-family:var(--d);font-weight:750;font-stretch:112%;text-transform:uppercase;line-height:1.15}
+.sc p{display:none}.sc .go{border:0;padding-top:6px}
+@media(max-width:799px){.svc .sc:not(:first-child) h3{font-size:var(--f-small);font-stretch:96%}}
+@media(min-width:800px){.svc .rail{grid-template-columns:repeat(12,1fr);gap:14px}.svc .sc,.svc .sc:first-child{aspect-ratio:auto;height:clamp(280px,29vw,400px)}.svc .sc:nth-child(1){grid-column:span 7}.svc .sc:nth-child(2){grid-column:span 5}.svc .sc:nth-child(n+3){grid-column:span 4}.svc .sc:first-child img{object-position:50% 35%}.sc .go{font-size:var(--f-body)}}
+.how{background:var(--card);color:var(--text)}.how .vid{display:none}
+@media(min-width:900px){.how .wrap{display:block}}
+.steps li{border-color:var(--line);padding:22px 0}.steps span{color:var(--muted)}
+@media(min-width:700px){.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}}
+/* intro: his logo comes in on navy, then three panels lift off the video while the logo stays put */
+.panels{display:none}
+.open .panels{display:block;position:absolute;inset:0;z-index:0;pointer-events:none}
+.open .panels i{position:absolute;top:0;bottom:0;background:var(--navy);width:33.6%;animation:ssLift 1s var(--ease-in-out) calc(1.25s + var(--n)*90ms) forwards}
+.panels i:nth-child(1){left:0;--n:1}.panels i:nth-child(2){left:33.2%;--n:0}.panels i:nth-child(3){left:66.5%;--n:2}
+@keyframes ssLift{to{transform:translateY(-101%)}}
+.hero .wrap{position:relative;z-index:1}
+.js .hero h1.hlogo.fade{opacity:1;transform:none;animation:none}
+.js .hmk{animation:ssIn 800ms var(--ease-out) 100ms both}.js .hw b{animation:ssIn 700ms var(--ease-out) 420ms both}.js .hw small{animation:ssIn 700ms var(--ease-out) 620ms both}
+@keyframes ssIn{from{opacity:0;transform:translateY(14px)}}
+.open .hero .hbtns.fade{--d:1.7s!important}
+.open header.top{animation:ssFadeIn 600ms var(--ease-out) 1.7s both}@keyframes ssFadeIn{from{opacity:0}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Summit Shine Pressure Washing","description":"House washing, driveway and concrete cleaning, patios, decks and fences in Maryville and Knoxville, TN.","telephone":"+1-865-337-2708","areaServed":["Maryville, TN","Knoxville, TN"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Pressure washing","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"House washing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Driveway and concrete cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Patio and deck cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Fence cleaning"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Commercial exterior cleaning"}}]},"potentialAction":{"@type":"ReserveAction","target":"https://getpricewink.com/demos/summit-shine/#quote"}}</script>
-</head>
+<script>(function(){var d=document.documentElement,s;d.classList.add('js');try{s=sessionStorage.getItem('ss_open');sessionStorage.setItem('ss_open','1')}catch(e){}if(!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('open')})()</script></head>
 <body class="athero">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.5h2.6l1.6 4.3-2 1.4a12 12 0 0 0 6.4 6.4l1.4-2 4.3 1.6v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2z"/></symbol>
@@ -467,7 +496,7 @@ body.athero .bar .brand{opacity:0;pointer-events:none}
 </header>
 
 <main id="top">
-<section class="hero" aria-label="Intro">
+<section class="hero" aria-label="Intro"><div class="panels" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="film"><video id="film" muted loop playsinline preload="auto" aria-hidden="true" data-lg="https://videos.pexels.com/video-files/6160418/6160418-hd_1920_1080_24fps.mp4" data-sm="https://videos.pexels.com/video-files/6160418/6160418-hd_1280_720_24fps.mp4"></video></div>
   <div class="wrap">
     <h1 class="hlogo fade" style="--d:120ms"><span class="vh">Summit Shine Pressure Washing in Maryville, TN</span><svg class="hmk" viewBox="4 0 696 214" aria-hidden="true"><use href="#mark"/></svg><span class="hw" aria-hidden="true"><b>Summit <i>Shine</i></b><small>Pressure washing</small></span></h1>
