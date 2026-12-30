@@ -1,0 +1,6 @@
+/*
+  Cache-Control: no-cache
+/img/*
+  Cache-Control: public, max-age=86400
+https://royalhaulfl.pages.dev/*
+  X-Robots-Tag: noindex
