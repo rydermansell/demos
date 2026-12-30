@@ -1,0 +1,4 @@
+# Royal Haul: the draft link opens the real site, so there is only one form
+/royal-haul    https://royalhaulfl.pages.dev/  302
+/royal-haul/   https://royalhaulfl.pages.dev/  302
+/royal-haul/index.html  https://royalhaulfl.pages.dev/  302
