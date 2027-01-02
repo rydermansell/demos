@@ -116,7 +116,7 @@ form .btn{width:100%}
 @media(max-width:799px){#hdr .tel{display:none}}
 #hdr .logo{transition:opacity 220ms var(--ease-out),visibility 220ms}#hdr:not(.solid) .logo{opacity:0;visibility:hidden}
 /* before and after: drag the handle */
-.bas{display:grid;gap:16px;margin-top:var(--gap-2,32px)}@media(min-width:800px){.bas{grid-template-columns:repeat(3,1fr)}}@media(max-width:799px){.ba:nth-child(3){display:none}}
+.bas{width:100%;max-width:560px;justify-self:end}@media(max-width:799px){.bas{max-width:none}}
 .ba{--x:50%;position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--deep2);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}.ba .bf{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 .ba b{position:absolute;bottom:14px;padding:6px 12px;border-radius:var(--r-btn);font-size:var(--f-small);font-weight:700;line-height:1.3;pointer-events:none;transition:opacity 180ms var(--ease-out)}.ba .l{left:14px;background:rgb(13 13 12 / .86);color:#fff}.ba .r{right:14px;background:var(--cta);color:var(--cta-ink)}.ba.lo .l,.ba.hi .r{opacity:0}
