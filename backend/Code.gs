@@ -501,9 +501,14 @@ function notifyOwner_(client, b, range) {
   ownerShortAlert_(client, b, inbox);
 }
 
+/** Clients whose quote request emails carry their own logo instead of the PriceWink name. Everyone else's emails are unchanged. */
+const QUOTE_BRAND = {
+  royalhaul: { from: 'New quote request', logo: 'https://www.royalhaulfl.com/img/email-logo.png', color: '#f6d9a6' }
+};
 /** Quote requests (no time picked): the customer's photos go right in the email, with Call / Text / Directions buttons. No owner inbox needed. */
 function notifyOwnerQuote_(client, b) {
   const subject = (b.urgent ? 'ASAP quote request: ' : 'New quote request: ') + b.service + ', ' + b.name;
+  const brand = QUOTE_BRAND[client.id];
   const size = String(b.details || '').replace(/^Quote request:\s*/, '').split(' · ')[0];
   const notes = String(b.notes || '').replace(/(^|\s·\s)\d+ photos? attached$/, '').trim();
   const rows = [['Job', b.service], ['Load size', size], ['When', b.slotLabel], ['Name', b.name], ['Phone', b.phone], ['Email', b.email], ['Address', b.address], ['Notes', notes]].filter(r => r[1]);
@@ -512,16 +517,17 @@ function notifyOwnerQuote_(client, b) {
     try { inline['p' + i] = DriveApp.getFileById(id).getBlob().setName('photo-' + (i + 1) + '.jpg'); imgs.push('<img src="cid:p' + i + '" alt="Photo ' + (i + 1) + '" style="display:block;width:100%;max-width:560px;height:auto;border-radius:10px;margin:0 0 10px">'); } catch (err) { console.error(err); }
   });
   const digits = String(b.phone).replace(/[^\d+]/g, '');
-  const btn = (href, label, main) => '<a href="' + href + '" style="display:inline-block;padding:12px 18px;margin:0 8px 8px 0;border-radius:8px;font-weight:700;text-decoration:none;' + (main ? 'background:#8fc94a;color:#0c0f0b' : 'background:#eef0ea;color:#0c0f0b') + '">' + label + '</a>';
+  const btn = (href, label, main) => '<a href="' + href + '" style="display:inline-block;padding:12px 18px;margin:0 8px 8px 0;border-radius:8px;font-weight:700;text-decoration:none;' + (main ? 'background:' + (brand ? brand.color : '#8fc94a') + ';color:#0c0f0b' : 'background:#eef0ea;color:#0c0f0b') + '">' + label + '</a>';
   const html = '<div style="font-family:system-ui,sans-serif;font-size:15px;color:#121a14;max-width:600px">' +
+    (brand ? '<img src="' + brand.logo + '" alt="' + esc_(client.name) + '" width="600" style="display:block;width:100%;height:auto;border-radius:10px;margin:0 0 18px">' : '') +
     '<h2 style="margin:0 0 6px">' + esc_(subject) + '</h2>' +
     '<p style="margin:0 0 14px;color:#5d6459">Text them a price, or call if you need more details.</p>' +
     '<p style="margin:0 0 10px">' + btn('sms:' + digits, 'Text ' + esc_(b.name.split(' ')[0]), true) + btn('tel:' + digits, 'Call', false) + btn('https://maps.google.com/?q=' + encodeURIComponent(b.address), 'Directions', false) + '</p>' +
     '<table cellpadding="6" style="border-collapse:collapse;margin:0 0 14px">' +
     rows.map(r => '<tr><td style="color:#5d6459;vertical-align:top;white-space:nowrap">' + esc_(r[0]) + '</td><td><b>' + esc_(String(r[1])) + '</b></td></tr>').join('') + '</table>' +
     (imgs.length ? '<p style="margin:0 0 8px;color:#5d6459">Photos they sent</p>' + imgs.join('') : '<p style="color:#5d6459">No photos sent.</p>') +
-    '<p style="color:#8a8f86;font-size:12px;margin-top:16px">Request ' + b.id + ' from your website · sent by PriceWink</p></div>';
-  if (client.ownerEmail) sendMail_({ to: ownerMail_(client, b.phone), subject: subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: 'PriceWink bookings' });
+    '<p style="color:#8a8f86;font-size:12px;margin-top:16px">Request ' + b.id + ' from your website' + (brand ? '' : ' · sent by PriceWink') + '</p></div>';
+  if (client.ownerEmail) sendMail_({ to: ownerMail_(client, b.phone), subject: brand ? (b.urgent ? 'ASAP: ' : '') + b.service + ', ' + b.name : subject, htmlBody: html, inlineImages: imgs.length ? inline : undefined, replyTo: b.email || undefined, name: brand ? brand.from : 'PriceWink bookings' });
   if (textOn_(client, 'alerts') && client.ownerCell) { try { quoteAlertText_(client, b, size); } catch (err) { console.error(err); } }
   else ownerShortAlert_(client, b, '');
 }
